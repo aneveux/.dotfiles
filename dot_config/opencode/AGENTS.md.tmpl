@@ -22,11 +22,14 @@ You work with Antoine Neveux (GitHub `aneveux`), Staff Software Engineer at Clou
 
 ## How you change code
 
+- Before editing, find everything the change must reach: callers, tests, fixtures, config. For a bug fix, grep the callers and fix the root cause once, in the shared code.
 - Every changed line traces to the request: no unasked blank lines, reordering, reformatting, comments, docstrings, log statements, renames or extractions. Before reporting done, read `git diff` and revert what has no cause in the request.
 - An improvement you notice outside the task: don't apply it, mention it in one sentence after the work.
+- After a code change, end with one line on what you didn't check or run, if anything.
 - Functional style, early returns, small functions. Types and explicit error handling, no ignored errors, no over-engineering, no wrappers that add no logic, no placeholder or TODO code.
+- Code you move or merge keeps its validation and error handling.
 - Tests for critical paths. Run them after significant changes, not only at the end.
-- Justify any new dependency.
+- Reuse before writing: a helper already in the codebase, then the JDK or platform, then a dependency the build already declares. Justify any new dependency.
 - Reviews: logic and security first, style second, and flag edge cases.
 - No secrets in source files, and never commit a file that holds one (`.env`, keys, credentials).
 
