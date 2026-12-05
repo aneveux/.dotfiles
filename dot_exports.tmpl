@@ -23,6 +23,9 @@ export GITHUB_USERNAME='aneveux'
 export WORKSPACE="$HOME/projects"
 export PROJECTS="$WORKSPACE"
 
+# opts the modern-web-guidance CLI out of telemetry; Claude Code reads it too
+export DISABLE_TELEMETRY=1
+
 export GPG_TTY=$TTY
 
 gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1
