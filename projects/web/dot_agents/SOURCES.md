@@ -10,7 +10,7 @@ they are) to spot what changed upstream.
 | `modern-web-guidance` | github.com/GoogleChrome/modern-web-guidance, `skills/modern-web-guidance/SKILL.md` | commit `583b65a` (skill version `2026_12_03-43a3eefc`); the CLI runs `@latest` | Apache-2.0 |
 | `frontend-design` | github.com/anthropics/skills, `skills/frontend-design` | commit `41bbe19` | Apache-2.0 |
 | `web-quality-audit`, `accessibility`, `best-practices`, `core-web-vitals`, `performance`, `seo` | github.com/addyosmani/web-quality-skills, `skills/` | commit `afa8da9` | MIT |
-| `chrome-devtools`, `a11y-debugging`, `debug-optimize-lcp`, `chrome-devtools-troubleshooting` (upstream `troubleshooting`, renamed to avoid a generic ID) | npm `chrome-devtools-mcp`, `skills/` | 1.16.0, the version the MCP server is pinned to | Apache-2.0 |
+| `chrome-devtools`, `a11y-debugging`, `debug-optimize-lcp`, `chrome-devtools-troubleshooting` (upstream `troubleshooting`, renamed: "Local patches") | npm `chrome-devtools-mcp`, `skills/` | 1.16.0, the version the MCP server is pinned to | Apache-2.0 |
 
 `hugo`, `new-site`, `static-hosting`, `web-stack-updates` and `antoine-design` are ours. The npm
 package also ships `chrome-devtools-cli`, `cookie-debugging`, `inspect-in-devtools` and
@@ -35,17 +35,24 @@ tools, never shipped; `web-stack-updates` compares them with PyPI.
 ## Local patches
 
 Changes to vendored files, re-applied after every update and dropped once upstream fixes them.
+Paths are in the chezmoi source (`dot_agents/skills/`).
 
 | File | Change | Why |
 | --- | --- | --- |
-| `web-quality-audit/scripts/analyze.sh` | The viewport check accepts an unquoted `name=viewport` | Hugo's minifier strips attribute quotes, so every page of a minified build was reported without a viewport |
+| `web-quality-audit/scripts/executable_analyze.sh` | The viewport check accepts an unquoted `name=viewport` | Hugo's minifier strips attribute quotes, so every page of a minified build was reported without a viewport |
+| `chrome-devtools-troubleshooting/` | Upstream's `troubleshooting/`, renamed, and its `SKILL.md` `name:` set to `chrome-devtools-troubleshooting` | A generic skill ID would clash, and the Agent Skills spec wants the name to match the directory |
 
 Every other vendored file is byte-identical to its source, apart from the added `LICENSE.txt`
 (checked on 2026-12-10).
 
 ## Updating
 
-`web-stack-updates` runs the checks and the whole procedure. By hand:
+`web-stack-updates` runs the checks and the whole procedure. Unpacked files keep upstream's names,
+so before replacing a group in the source, give them the chezmoi names: a script becomes
+`executable_<name>` (and the old copy goes, or both map to one target), a directory or file that
+starts with a dot becomes `dot_<name>`, and the renames of "Local patches" apply. Then
+`chezmoi status` must run clean (two source entries for one target make it fail), and
+`scripts/render.sh` of `web-stack-updates` must give each script its executable bit. By hand:
 
 ```bash
 # modern-web-guidance, at a commit

@@ -211,6 +211,10 @@ hits.
   `--appendPort` (default true; `false` behind a proxy), `--liveReloadPort 443` behind TLS,
   `--disableLiveReload`, `-N`/`--navigateToChanged`, `-O`, `--poll 700ms` (WSL on a Windows
   drive, NFS, SMB), `--noHTTPCache`, `--tlsAuto` with `hugo server trust`, `--pprof`.
+- A busy explicit `--port` is never swapped for another: the server exits with "bind: address
+  already in use" (checked with v0.172.0). A flag repeated later on the command line overrides the
+  earlier one (checked for `--port` and `--destination`), so `--buildDrafts=false --environment
+  production --minify` after a task's own flags serves a production build.
 - Environment: `server` defaults to `development`, `build` to `production`*; `-e staging` or
   `HUGO_ENVIRONMENT`, flag wins (v0.170+)*. `hugo.IsProduction` is true only for `production`*,
   `hugo.IsServer` only under `hugo server`. The environment picks `config/<env>/`.

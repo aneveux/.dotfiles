@@ -54,10 +54,6 @@ judge() {
 	fi
 }
 
-same_commit() {
-	[[ -n $1 && -n $2 && ($2 == "$1"* || $1 == "$2"*) ]] && echo true || echo false
-}
-
 same_value() {
 	[[ $1 == "$2" ]] && echo true || echo false
 }
@@ -71,14 +67,9 @@ latest_commit() {
 	gh api "repos/$1/commits?path=$2&per_page=1" --jq '.[0].sha' 2>/dev/null || true
 }
 
-# Files changed under a path between a commit and the default branch's head: "<commits> <files>".
-drift() {
-	local repo="$1" from="$2" path="$3" branch
-	branch=$(gh api "repos/$repo" --jq .default_branch 2>/dev/null || true)
-	[[ -n $branch && -n $from ]] || return 0
-	gh api "repos/$repo/compare/$from...$branch" \
-		--jq "\"\(.ahead_by) \([.files[]?.filename | select(startswith(\"$path\"))] | length)\"" \
-		2>/dev/null || true
+# How a commit relates to another: identical, ahead (it contains the other), behind or diverged.
+relation() {
+	gh api "repos/$1/compare/$2...$3" --jq .status 2>/dev/null || true
 }
 
 npm_latest() {
@@ -99,21 +90,24 @@ judge "$mwg_local" "$mwg_latest" "$(same_value "$mwg_local" "$mwg_latest")"
 row "modern-web-guidance skill" "$mwg_local" "$mwg_latest" "$status"
 row "modern-web-guidance CLI" "@latest" "$(npm_latest modern-web-guidance)" "runs latest"
 
-# A vendored group is behind when a file under its path changed since the recorded commit.
+# A vendored group is current when the recorded commit contains the last upstream commit that
+# touched its path: comparing those two commits needs no file list, which the compare API cuts at
+# 300 files.
 vendored() {
-	local label="$1" repo="$2" path="$3" local_commit latest counts files
+	local label="$1" repo="$2" path="$3" local_commit latest state
 	local_commit=$(source_commit "$repo")
 	latest=$(latest_commit "$repo" "$path")
-	counts=$(drift "$repo" "$local_commit" "$path")
-	files=${counts#* }
-	if [[ -z $counts ]]; then
+	state=""
+	[[ -n $local_commit && -n $latest ]] && state=$(relation "$repo" "$latest" "$local_commit")
+	if [[ -z $state ]]; then
 		judge "" "" false
 	else
-		judge "$local_commit" "$latest" "$([[ $files == 0 ]] && echo true || echo false)"
+		judge "$local_commit" "$latest" "$([[ $state == identical || $state == ahead ]] && echo true || echo false)"
 	fi
+	[[ $state == ahead ]] && status="current (in use contains it)"
 	row "$label" "$(short "$local_commit")" "$(short "$latest")" "$status"
 	if [[ $status == behind ]]; then
-		echo "  ${counts% *} commits on the default branch since, $files files changed under $path"
+		echo "  upstream changed $path after the recorded commit: read $(short "$latest") and the commits before it"
 	fi
 }
 
@@ -189,6 +183,15 @@ while read -r tool pin; do
 	row "$tool (new-site starter)" "$pin" "$latest" "$status"
 done < <(tools_of "$skills/new-site/template/mise.toml")
 
+# The starter's action pins, `uses: owner/repo@<sha> # vX.Y.Z`, against each action's latest release.
+while read -r action version; do
+	latest=$(gh api "repos/$action/releases/latest" --jq .tag_name 2>/dev/null || true)
+	judge "$version" "$latest" "$(same_value "$version" "$latest")"
+	row "${action#*/} (starter CI)" "$version" "$latest" "$status"
+done < <(grep -hoE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+[^@ ]*@[0-9a-f]{40} # v[^ ]+' \
+	"$skills"/new-site/template/.github/workflows/*.yml 2>/dev/null |
+	sed -E 's/^uses: ([^/]+\/[^/@]+)[^@]*@[0-9a-f]+ # (v[^ ]+)$/\1 \2/' | sort -u || true)
+
 echo
 echo "Sites"
 row "site" "hugo pin" "contract" "status"
@@ -197,14 +200,21 @@ sites=()
 for dir in "$layer"/*/; do
 	dir="${dir%/}"
 	name=$(basename "$dir")
-	[[ -f $dir/AGENTS.md ]] || continue
+	# A site has its AGENTS.md, or at least a Hugo config or another agent file when it moved in from
+	# elsewhere; any other directory (an empty one, say) is not a site.
+	site_markers=("$dir"/AGENTS.md "$dir"/CLAUDE.md "$dir"/hugo.toml "$dir"/hugo.yaml "$dir"/hugo.json "$dir"/config.toml)
+	found=false
+	for marker in "${site_markers[@]}"; do
+		[[ -f $marker ]] && found=true
+	done
+	[[ $found == true ]] || continue
 	if [[ -f $dir/.git ]]; then
 		row "$name" "-" "-" "worktree, skipped"
 		continue
 	fi
 	sites+=("$dir")
 	pin=$(grep -oE '^hugo = "[0-9.]+"' "$dir/mise.toml" 2>/dev/null | grep -oE '[0-9.]+' || true)
-	version=$(grep -oE '^Contract version: [0-9]+' "$dir/AGENTS.md" | grep -oE '[0-9]+' || true)
+	version=$(grep -oE '^Contract version: [0-9]+' "$dir/AGENTS.md" 2>/dev/null | grep -oE '[0-9]+' || true)
 	notes=()
 	[[ -n $pin && -n $hugo_latest && $pin != "$hugo_latest" ]] && notes+=("hugo $hugo_latest out")
 	if [[ -z $version ]]; then
@@ -223,8 +233,22 @@ for dir in "$layer"/*/; do
 	fi
 done
 starter_pin=$(grep -oE '^hugo = "[0-9.]+"' "$skills/new-site/template/mise.toml" 2>/dev/null | grep -oE '[0-9.]+' || true)
-judge "$starter_pin" "$hugo_latest" "$(same_value "$starter_pin" "$hugo_latest")"
-row "new-site starter" "${starter_pin:-none}" "$contract" "$status"
+starter_contract=$(grep -oE '^Contract version: [0-9]+' "$skills/new-site/template/AGENTS.template.md" 2>/dev/null | grep -oE '[0-9]+' || true)
+notes=()
+[[ -n $starter_pin && -n $hugo_latest && $starter_pin != "$hugo_latest" ]] && notes+=("hugo $hugo_latest out")
+[[ -n $contract && $starter_contract != "$contract" ]] && notes+=("contract v$contract out")
+if [[ -z $starter_pin || -z $hugo_latest ]]; then
+	status=unknown
+elif ((${#notes[@]})); then
+	behind=$((behind + 1))
+	status=$(
+		IFS=';'
+		echo "${notes[*]}"
+	)
+else
+	status=current
+fi
+row "new-site starter" "${starter_pin:-none}" "${starter_contract:-none}" "$status"
 
 echo
 harvested=$(grep -oE '^Harvested up to: [0-9]{4}-[0-9]{2}-[0-9]{2}' "$layer/LEARNINGS.md" | grep -oE '[0-9-]{10}' || true)

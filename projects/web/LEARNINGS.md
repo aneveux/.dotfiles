@@ -195,6 +195,9 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
   without them elsewhere (GitHub Free meters LFS bandwidth).
 - 2026-11-29 (mondetortues) | Hugo 0.170 removed the extended edition: drop `extended: true` from
   any Hugo setup step. Hugo comes from `mise.toml` through `jdx/mise-action`.
+- 2026-12-11 (web layer) | A tag push's workflow runs carry the tag as their branch: `gh run list
+  --workflow <wf> --branch vX.Y.Z --event push` finds the run of that tag, where `--limit 1` right
+  after the push can return the previous one. Retry until it appears.
 
 ## Site checks
 
@@ -240,6 +243,9 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
   outside it.
 - 2026-12-10 (antoine-design) | Code Mode (`execute`) has no timers: `setTimeout` is undefined. Wait
   inside the page instead, with an `evaluate_script` function that returns a promise.
+- 2026-12-11 (web layer) | Two source entries for one chezmoi target (a vendored `analyze.sh` next to
+  the `executable_analyze.sh` already there) make `chezmoi status` fail with "inconsistent state".
+  Give unpacked files their chezmoi names before adding them, and run `chezmoi status` after.
 
 ## Content and SEO
 
