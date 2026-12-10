@@ -4,7 +4,7 @@
 # and a source it can't reach shows as "unknown".
 #
 # Usage: check.sh [--projects]
-#   --projects   also print `mise outdated` for every site
+#   --projects   also print `mise outdated --bump` for every site
 # Environment: WEB_LAYER (default ~/projects/web), the layer to read.
 set -euo pipefail
 
@@ -136,6 +136,59 @@ hugo_latest=$(gh api repos/gohugoio/hugo/releases/latest --jq .tag_name 2>/dev/n
 judge "$hugo_skill" "$hugo_latest" "$(same_value "$hugo_skill" "$hugo_latest")"
 row "hugo skill" "$hugo_skill" "$hugo_latest" "$status"
 
+# antoine-design's third-party material, as SOURCES.md records it: "release `vX`" in use, and
+# "`vY` checked" when a newer release was read and not taken. Prereleases are left out.
+material() {
+	local label="$1" repo="$2" line in_use checked latest
+	line=$(grep -F "github.com/$repo" "$sources" | head -1 || true)
+	# shellcheck disable=SC2016 # literal backticks of the Markdown table
+	in_use=$(grep -oE 'release `v[^`]+`' <<<"$line" | head -1 | cut -d'`' -f2 || true)
+	# shellcheck disable=SC2016 # literal backticks of the Markdown table
+	checked=$(grep -oE '`v[^`]+` checked' <<<"$line" | head -1 | cut -d'`' -f2 || true)
+	latest=$(gh api "repos/$repo/releases/latest" --jq .tag_name 2>/dev/null || true)
+	judge "$in_use" "$latest" "$([[ $latest == "$in_use" || $latest == "$checked" ]] && echo true || echo false)"
+	[[ $status == current && -n $checked && $latest == "$checked" ]] && status="current ($checked read, not taken)"
+	row "$label" "$in_use" "$latest" "$status"
+}
+
+pypi_latest() {
+	curl -fsS "https://pypi.org/pypi/$1/json" 2>/dev/null | jq -r '.info.version // empty' 2>/dev/null || true
+}
+
+# "<tool> <version>" for each pin of a mise.toml's [tools] table.
+tools_of() {
+	awk '/^\[tools\]/ { on = 1; next } /^\[/ { on = 0 } on && NF == 3 { gsub(/"/, "", $3); print $1, $3 }' "$1" 2>/dev/null || true
+}
+
+design="$skills/antoine-design"
+if [[ -d $design ]]; then
+	material "Geist fonts" vercel/geist-font
+	material "Departure Mono font" rektdeckard/departure-mono
+	material "Catppuccin palette" catppuccin/palette
+	# The scripts' PEP 723 pins: `# dependencies = ["name==version", ...]`.
+	while read -r name version; do
+		latest=$(pypi_latest "$name")
+		judge "$version" "$latest" "$(same_value "$version" "$latest")"
+		row "$name (design script)" "$version" "$latest" "$status"
+	done < <(grep -h '^# dependencies = ' "$design"/scripts/*.py 2>/dev/null |
+		grep -oE '"[A-Za-z0-9_.-]+==[^"]+"' | tr -d '"' | sed 's/==/ /' | sort -u || true)
+	# The skill's tool pins are the starter's: report any that differ.
+	starter_tools="$skills/new-site/template/mise.toml"
+	while read -r tool pin; do
+		starter=$(tools_of "$starter_tools" | awk -v tool="$tool" '$1 == tool { print $2 }')
+		[[ -n $starter && $starter != "$pin" ]] && echo "  antoine-design pins $tool $pin, the new-site starter $starter: keep them equal"
+	done < <(tools_of "$design/mise.toml")
+fi
+
+# The new-site starter's tool pins against mise's latest; Hugo has its own row under Sites. Run from
+# /tmp: mise would otherwise parse the config of the current directory.
+while read -r tool pin; do
+	[[ $tool == hugo ]] && continue
+	latest=$(cd /tmp && mise latest "$tool" 2>/dev/null || true)
+	judge "$pin" "$latest" "$(same_value "$pin" "$latest")"
+	row "$tool (new-site starter)" "$pin" "$latest" "$status"
+done < <(tools_of "$skills/new-site/template/mise.toml")
+
 echo
 echo "Sites"
 row "site" "hugo pin" "contract" "status"
@@ -190,7 +243,8 @@ if [[ $projects == true ]]; then
 	for dir in "${sites[@]}"; do
 		echo
 		echo "mise outdated: $(basename "$dir")"
-		mise -C "$dir" outdated 2>&1 || true
+		# --bump: exact pins never show as outdated otherwise; --no-global: the site's pins only.
+		mise -C "$dir" outdated --bump --no-global 2>&1 || true
 	done
 fi
 

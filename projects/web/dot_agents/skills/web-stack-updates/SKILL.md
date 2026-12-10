@@ -1,6 +1,6 @@
 ---
 name: web-stack-updates
-description: Check the shared web layer (~/projects/web) for upstream updates and spot what changed - the vendored skills (modern-web-guidance, frontend-design, web-quality-skills, the chrome-devtools-mcp skills), the Chrome DevTools MCP pin, Hugo against the hugo skill and the sites' pins, each site's contract version and tool pins - then review the changes and apply them through the chezmoi source. Also lists project learnings worth promoting to the shared LEARNINGS.md. Use when asked to check for updates, refresh, upgrade or audit the web stack, or on a schedule.
+description: Check the shared web layer (~/projects/web) for upstream updates and spot what changed - the vendored skills (modern-web-guidance, frontend-design, web-quality-skills, the chrome-devtools-mcp skills), the Chrome DevTools MCP pin, Hugo against the hugo skill and the sites' pins, the new-site starter's tool pins, the antoine-design upstreams (Geist and Departure Mono releases, the Catppuccin palette, its scripts' Python pins), each site's contract version and tool pins - then review the changes and apply them through the chezmoi source. Also lists project learnings worth promoting to the shared LEARNINGS.md. Use when asked to check for updates, refresh, upgrade or audit the web stack, or on a schedule.
 ---
 
 # Web stack updates
@@ -13,14 +13,17 @@ never the live files. Antoine reviews `chezmoi diff` and runs `chezmoi apply`.
 
 ```bash
 <base directory>/scripts/check.sh              # upstreams, sites, learnings
-<base directory>/scripts/check.sh --projects   # plus `mise outdated` in every site
+<base directory>/scripts/check.sh --projects   # plus `mise outdated --bump --no-global` in every site
 ```
 
-It prints one row per component (in use, latest, `current`, `behind` or `unknown`), one row per site
-(Hugo pin, contract version) and one for the `new-site` starter's Hugo pin, the project learnings
-newer than the last harvest, and the count of what is behind. It changes nothing. `unknown` means a
-source didn't answer: rerun, or check `gh auth status`. `WEB_LAYER=<dir>` points it at another tree
-(a rendering of the chezmoi source, say).
+It prints one row per component (in use, latest, `current`, `behind` or `unknown`): the vendored
+skills, the MCP, the `hugo` skill, the antoine-design upstreams from `SOURCES.md` ("Third-party
+material", latest GitHub release, prereleases left out) and its scripts' PEP 723 pins against
+PyPI, and the `new-site` starter's tool pins against `mise latest`. Then one row per site (Hugo
+pin, contract version) and one for the starter's Hugo pin, the project learnings newer than the
+last harvest, and the count of what is behind. It changes nothing. `unknown` means a source didn't
+answer: rerun, or check `gh auth status`. `WEB_LAYER=<dir>` points it at another tree (a rendering
+of the chezmoi source, say).
 
 ## 2. Read what changed
 
@@ -33,6 +36,9 @@ Look at every change before taking it: a vendored skill is instructions an agent
 | web-quality-skills | `gh api repos/addyosmani/web-quality-skills/compare/<old>...main --jq '.files[].filename'`, then the tarball at the new commit, `diff -r` against the six skills | New skills, renamed files, tools that need npm |
 | chrome-devtools-mcp | `gh api 'repos/ChromeDevTools/chrome-devtools-mcp/releases?per_page=10' --jq '.[] \| "### \(.tag_name)\n\(.body)"'`; unpack the new tarball (`SOURCES.md`) and `diff -r package/skills` against the four skills | Removed or renamed CLI flags (grep the package for each flag `opencode.jsonc` passes), new tools, privacy defaults, new skills in `package/skills/` |
 | Hugo | `gh api 'repos/gohugoio/hugo/releases?per_page=20' --jq '.[] \| "### \(.tag_name)\n\(.body)"'` since the skill's version | Deprecations, removals, changed defaults: what the `hugo` skill and the sites' templates rely on |
+| Geist, Departure Mono | The release notes, `gh api repos/<repo>/compare/<old>...<new> --jq '.files[].filename'`, then the faces `fonts.py` reads, compared table by table with fontTools (`TTFont(...).reader[tag]`) | Changed glyphs, metrics or features (`glyf`, `gvar`, `hmtx`, `GSUB`, `GPOS`, `OS/2`). A release that only touches `packages/` (npm) or the `head` timestamp is not taken: record it as `checked` in `SOURCES.md` |
+| Catppuccin palette | `palette.json` at the new tag (the `jq` line in `SOURCES.md`) against the front matter's `palette` in `antoine-design/DESIGN.md` | A changed hex value; new colours alone change nothing |
+| Python pins of the antoine-design scripts | The package's changelog on PyPI or GitHub | Breaking changes in what the scripts call (PyYAML `safe_load`, fontTools `subset` and `instancer`, Pillow `ImageDraw` and the ICO writer) |
 | Contract | The changelog at the end of `~/projects/web/CONTRACT.md` | What a site on an older version misses |
 
 ## 3. Apply
@@ -56,6 +62,16 @@ Look at every change before taking it: a vendored skill is instructions an agent
   needs no visual check. Record it in the site's `docs/LEARNINGS.md` when something broke.
 - Tools pinned in a site (`--projects`): the same, one site at a time, `mise run check` after
   each bump.
+- The starter's tool pins: bump them in `new-site/template/mise.toml` and the same tools in
+  `antoine-design/mise.toml` together (`check.sh` reports a mismatch), then scaffold a site from a
+  rendering of the source and run `mise run check` in it.
+- antoine-design: a font release goes into `scripts/fonts.py` (the URL, and the sha256 GitHub gives
+  as the asset's digest) and the version text of its docstring and fonts.css header, then `mise -C
+  <skill> run fonts`; a palette release into the front matter's `palette` and its comment, then
+  `mise -C <skill> run tokens` (it fails if a role's colour left the palette or a pair lost its
+  contrast); a Python pin into the script's PEP 723 header. Then `tokens:check`, `favicon:check`,
+  `previews:check` and `lint`, bump `designVersion` (the skill's `SKILL.md` says where else), update
+  the row of `SOURCES.md`, and sync each personal site, one at a time, with `mise run check`.
 - A site behind the contract, or without one: the `new-site` skill's adopt flow
   (`contract-check.sh`) lists what it misses; each gap is a change in that site.
 - After any change to a skill or an agent: render the source to a scratch tree and rerun

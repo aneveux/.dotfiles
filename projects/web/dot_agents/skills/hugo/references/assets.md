@@ -189,6 +189,10 @@ Defer rules: always set `key` (otherwise one run per call); the block sees no ou
   `public/` for the quoted form.
 - SVG `keepNamespaces = ['', 'x-bind']` by default (v0.159.1): other namespaces are dropped unless
   listed. CSS minification targets CSS3 (v0.149.1). JS `version = 2022`.
+- An inline script allowed by its CSP sha256 must come out of the minifier unchanged, or the dev
+  server and the production build need two hashes. Write it in the minifier's output form (one line,
+  no spaces the minifier would drop) and check that `hugo build --minify` leaves it byte-identical
+  (checked with v0.172.0 on a one-line IIFE).
 
 ## Fingerprint and SRI
 
@@ -205,6 +209,10 @@ Defer rules: always set `key` (otherwise one run per call); the block sees no ou
   files (source maps, stable-path modules): short lifetime or `no-cache`.
 - A third-party script whose bytes change upstream (analytics) breaks under SRI: vendor it into
   `assets/js/vendor/` through the same pipeline, or ship it without SRI.
+- `fingerprint` takes any file under `assets/`, `.ico`, `.svg` and `.png` included, and a resource is
+  published only when a template uses its `.RelPermalink` (checked with v0.172.0). Files a site may
+  not use (default icons, optional assets of a shared system) belong in `assets/` behind a partial,
+  not in `static/`, which publishes everything.
 
 ## Remote resources
 

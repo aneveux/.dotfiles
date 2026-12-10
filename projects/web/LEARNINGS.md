@@ -88,6 +88,13 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
   `@supports` too: each declaration and the `@supports` rule carry a `biome-ignore` with the reason.
 - 2026-12-06 (mondetortues) | Biome splits a declaration whose trailing comment makes the line too
   long. An annotation a check reads (contrast ratios) goes alone on the line above the token.
+- 2026-12-10 (antoine-design) | `filter: drop-shadow()` shadows everything the element paints: on a
+  transparent button it drew a coloured copy of the label, and of the focus ring on focus. Give the
+  button an opaque fill or put the shadow on a pseudo-element, and look at hover (rule injected) and
+  focus.
+- 2026-12-10 (antoine-design) | A glow pseudo-element that reaches past its box sideways widened the
+  page on phones (329 px of scroll at 320). Spread a glow vertically, or clip it inside its box, and
+  check `document.documentElement.scrollWidth` at 320 px.
 
 ## Accessibility
 
@@ -133,6 +140,13 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
   before relying on one, and set the missing style in another face with `font-size-adjust`.
 - 2026-12-06 (mondetortues) | An inline SVG with no `width` and `height` fills its container (a
   `100dvh` page squeezed to nothing). Size every inline icon.
+- 2026-12-10 (antoine-design) | pyftsubset keeps only its default layout features: a stylistic set
+  (`ss01` to `ss20`) the design relies on is dropped unless passed with `--layout-features+=`. Read
+  the subset's GSUB features after every build.
+- 2026-12-10 (antoine-design) | A font release can rebuild every binary with nothing new but the
+  `head` table's timestamp (Geist v1.10.0), and the version inside a font needn't follow the tag
+  (Geist v1.9.2 says "Version 1.900"). Compare the tables with fontTools before taking a release:
+  content-hashed font names would all change, and every cache miss, for nothing.
 
 ## Browser verification
 
@@ -157,6 +171,17 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
 - 2026-12-06 (mondetortues) | Chrome's issue "Lazy-loaded images should have explicit dimensions" fires
   on a lazy `<img>` that has `width` and `height` as soon as CSS sets one axis to `auto`. Nothing
   shifts: it isn't a layout shift.
+- 2026-12-10 (antoine-design) | Headless Firefox leaves the view transition layer out of its
+  screenshots: the computed style shows the pseudo-element animating, the image shows the old page.
+  Judge a view transition in Firefox in a headed window. Headless Firefox also won't open a window
+  narrower than 500 px, and has no Long Tasks API: time jank by the longest gap between
+  `requestAnimationFrame` callbacks.
+- 2026-12-10 (antoine-design) | The DevTools MCP's Chrome draws a full-screen `clip-path` animation
+  slowly: a 700 ms view transition reveal took 770 to 940 ms there, its compositor thread busy in 60
+  to 74 ms tasks, and under 750 ms in a separate Chrome. Trust its traces for main-thread tasks, and
+  time a compositor-heavy animation in another Chrome (Selenium or Playwright).
+- 2026-12-10 (antoine-design) | Headless Chrome never hides a tab, so a pause on `visibilitychange`
+  can't be seen under the DevTools MCP: report it unverified, or check it in a headed browser.
 
 ## CI and GitHub Actions
 
@@ -206,6 +231,15 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
 - 2026-12-10 (web layer) | OpenCode runs a formatter after the edit and write tools (shfmt on `.sh`):
   a one-line edit to a vendored script reindented the whole file. Patch vendored files from the
   shell, and check `git diff --ignore-all-space` against a plain `git diff`.
+- 2026-12-10 (web layer) | The same formatter runs ruff on every `.py` it writes and leaves a
+  `.ruff_cache` next to it, in the chezmoi source too. Git and chezmoi ignore it; run ruff yourself
+  with `--no-cache`, and delete the cache after editing Python in the source.
+- 2026-12-10 (web layer) | The `new-site` starter's `template/mise.toml` has placeholders and an
+  `[env]`, so mise refuses it (untrusted, and it doesn't parse): a shell command that `cd`s into the
+  template prints mise errors instead of its output. Read and run the template by absolute path from
+  outside it.
+- 2026-12-10 (antoine-design) | Code Mode (`execute`) has no timers: `setTimeout` is undefined. Wait
+  inside the page instead, with an `evaluate_script` function that returns a promise.
 
 ## Content and SEO
 
