@@ -71,12 +71,12 @@ GENERIC_FAMILIES = frozenset(
 TEXT_MINIMUM = 4.5
 LARGE_MINIMUM = 3.0
 UI_MINIMUM = 3.0
-# WCAG large-scale text: 18 pt, or 14 pt bold (S-09.c2), in CSS pixels.
+# WCAG large-scale text: 18 pt, or 14 pt bold (Understanding SC 1.4.3), in CSS pixels.
 LARGE_PX = 18 * 4 / 3
 LARGE_BOLD_PX = 14 * 4 / 3
 BOLD = 700
-# Latte (L-021): text and links only in these; mauve and red only on base. No other accent may draw
-# text or a thin UI line. The one exception, settled with Antoine in Phase 1: a label in base on a
+# Latte (DESIGN.md, ## Colors): text and links only in these; mauve and red only on base. No other
+# accent may draw text or a thin UI line. The one exception, settled with Antoine: a label in base on a
 # solid mauve fill (the primary button), 4.788:1.
 LATTE_TEXT_ANYWHERE = frozenset({"text", "subtext1"})
 LATTE_TEXT_ON_BASE = frozenset({"mauve", "red"})
@@ -367,7 +367,7 @@ def latte_problems(design: Design) -> list[str]:
 
 
 def link_problems(design: Design) -> list[str]:
-    """Links: mauve on Latte base; the text colour, underlined, on Latte mantle and crust (L-021)."""
+    """Links: mauve on Latte base; the text colour, underlined, on Latte mantle and crust (## Colors)."""
     latte = design.roles["latte"]
     expected = {"base": "mauve", "mantle": "text", "crust": "text"}
     return [
@@ -620,7 +620,7 @@ TOKENS_HEADER = """\
  *        decorative: <why>                         no contrast requirement
  *   3. Type: the font stacks and the type styles.
  *   4. Space on the 4 px grid, the reading measure and the wide band.
- *   5. Radii: square corners, and the 4 px notch step.
+ *   5. Radii: square structure, 8 px on controls, 12 px on cards and panels.
  *   6. Strokes, focus and underlines, in px.
  *   7. Motion: durations and easings.
  *   8. Layers: z-index values.

@@ -5,7 +5,7 @@ description: >-
   Antoine Neveux's design system for his personal sites: a sharp, modern base in pure Catppuccin,
   Mocha by night and Latte by day, with pixel, Linux and cute accents, and Conway's Game of Life as
   the ambient motif.
-designVersion: 0.2.0
+designVersion: 0.3.0
 colors:
   # Mocha, the default (night) theme. Each latte- token below holds the same role in Latte.
   bg: "#1e1e2e"
@@ -179,14 +179,13 @@ strokes:
 layers:
   z-skip-link: 20
   z-backdrop-control: 2
-# Smooth, quick easing for the structure; stepped timing for the pixel accents.
+# Smooth, quick easing for the structure. The pixel accents step instead of easing (step-end).
 motion:
   duration-fast: 120ms
   duration-base: 200ms
   duration-slow: 400ms
   tick: 400ms
   ease-out: cubic-bezier(0.16, 1, 0.3, 1)
-  ease-step: steps(2, jump-end)
   # The shine: a light band that sweeps through letters or a button, three times on load for the
   # main title, once per hover for the primary button and the site's name.
   duration-shine: 1500ms
@@ -594,6 +593,11 @@ catalog shows every one in both themes.
 - Empty and 404 states (`.empty-state`): a pixel creature at a whole scale, a `pixel-33` code for an
   error page, a `headline-sm` title, one muted line, one way out.
 - Footer (`.site-footer`): `surface` band, `body-sm` links, a muted `pixel-11` signature line.
+- Site icon (`icons/`, linked by `partials/icons.html`): the glider on its 3 by 3 grid, live cells in
+  mauve and dead ones in surface0, on a Mocha base tile with 3/16 corners (square and full bleed for
+  the touch icon, which iOS rounds itself). One look in both themes: the tile carries its own
+  background, so it reads on a light or a dark tab bar. Each size (16, 32, 48 and 180 px) is drawn on
+  whole pixels, never scaled. It is the default of a personal site that has no icon of its own.
 
 Components beyond these are added when a site needs them, with the same tokens and rules.
 
@@ -661,7 +665,6 @@ transitions keep theirs.
 | `duration-fast`, `duration-base`, `duration-slow` | 120, 200, 400 ms | responses, hovers, reveals |
 | `tick` | 400 ms | one Game of Life generation or star frame |
 | `ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | structure: menus, link-draw, reveals |
-| `ease-step` | `steps(2, jump-end)` | pixel accents: sprite frames, the glider |
 | `duration-shine`, `duration-shine-hover` | 1500 ms, 800 ms | the band through the title (three times on load), through the primary button and the site's name (once per hover) |
 | `duration-reveal`, `ease-in-out` | 700 ms, `cubic-bezier(0.65, 0, 0.35, 1)` | the theme switch's circle |
 | `duration-spin`, `ease-spring` | 600 ms, `cubic-bezier(0.34, 1.56, 0.64, 1)` | the theme switch's icon, its hover |

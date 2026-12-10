@@ -4,7 +4,7 @@
 # ///
 """Build the self-hosted fonts: download the pinned releases, check glyphs, subset, write fonts.css.
 
-Sources, the official releases (S-13, S-16): Geist and Geist Mono from vercel/geist-font v1.9.2
+Sources, the official GitHub releases: Geist and Geist Mono from vercel/geist-font v1.9.2
 (binaries 1.900), Departure Mono from rektdeckard/departure-mono v1.500. Each archive is checked
 against its sha256 before anything is read from it. Every face must hold REQUIRED before it is
 subset to RANGES, with its licence file copied next to it.

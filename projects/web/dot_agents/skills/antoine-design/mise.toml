@@ -21,6 +21,14 @@ run = "uv run --no-python-downloads scripts/tokens.py --check"
 description = "Download the pinned font releases, check their glyphs, subset them to WOFF2 and write css/fonts.css"
 run = "uv run --no-python-downloads scripts/fonts.py"
 
+[tasks.favicon]
+description = "Draw the default site icons into icons/: the glider on a Mocha tile, SVG, ICO and the touch icon"
+run = "uv run --no-python-downloads scripts/favicon.py"
+
+[tasks."favicon:check"]
+description = "Fail if a file in icons/ is stale"
+run = "uv run --no-python-downloads scripts/favicon.py --check"
+
 [tasks.lint]
 description = "The checks a site runs on the files it copies (Biome), and ruff on the scripts"
 run = ["biome ci", "ruff check --no-cache scripts", "ruff format --no-cache --check scripts"]

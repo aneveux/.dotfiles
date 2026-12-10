@@ -141,7 +141,7 @@ function life() {
 }
 
 // A pixel space scene: square stars on the cell grid that blink on and off, and a small galaxy of
-// pixel clusters in the accents, its arms turning one stepped notch per frame around its core.
+// pixel clusters in the accents, its arms turning one step per frame around its core.
 function space() {
   let cols = 0;
   let rows = 0;

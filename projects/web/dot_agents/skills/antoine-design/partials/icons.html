@@ -1,0 +1,19 @@
+{{- /* antoine-design's default site icons, the glider on a Mocha tile (DESIGN.md, ## Components). The sync
+copies this partial and the files it reads: never edit them in a site. A site with icons of its own
+links its own instead of calling this partial, and then none of these files is published.
+sizes="32x32" on the ICO keeps Chrome from preferring it to the SVG. */ -}}
+{{- $dir := "antoine-design/icons" }}
+{{- range slice "favicon.ico" "favicon.svg" "apple-touch-icon.png" }}
+  {{- if not (resources.Get (printf "%s/%s" $dir .)) }}
+    {{- errorf "antoine-design/icons.html: assets/%s/%s is missing: run the antoine-design sync" $dir . }}
+  {{- end }}
+{{- end }}
+{{- with resources.Get (printf "%s/favicon.ico" $dir) | fingerprint }}
+<link rel="icon" href="{{ .RelPermalink }}" sizes="32x32">
+{{- end }}
+{{- with resources.Get (printf "%s/favicon.svg" $dir) | fingerprint }}
+<link rel="icon" href="{{ .RelPermalink }}" type="image/svg+xml">
+{{- end }}
+{{- with resources.Get (printf "%s/apple-touch-icon.png" $dir) | fingerprint }}
+<link rel="apple-touch-icon" href="{{ .RelPermalink }}">
+{{- end }}

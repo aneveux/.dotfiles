@@ -8,9 +8,10 @@
 2. Copies the system into the paths the site's Contract slots name: tokens.css to the Tokens slot;
    base, layout and utilities next to it; every component stylesheet and fonts.css into its
    components/ (the starter's main-css.html bundles them all); the shared JS into
-   assets/js/antoine-design/; the pre-paint script as layouts/_partials/antoine-design/theme-init.html;
-   the fonts and their licences into static/fonts/; the sprites into static/sprites/. The system owns
-   these files and overwrites them; a site keeps its deviations in files of its own.
+   assets/js/antoine-design/; the default icons into assets/antoine-design/icons/; the pre-paint
+   script and the partials into layouts/_partials/antoine-design/; the fonts and their licences into
+   static/fonts/; the sprites into static/sprites/. The system owns these files and overwrites them; a
+   site keeps its deviations in files of its own.
 3. Writes or updates the line "antoine-design version: X" in docs/DESIGN-SYSTEM.md.
 4. Prints the sha256 of the pre-paint script and fails if the Security headers file lacks it.
 
@@ -38,7 +39,9 @@ CONTRACT_VERSION = "1"
 LAYERS = "@layer tokens, base, layout, components, utilities"
 VERSION_LINE = "antoine-design version:"
 JS_DIR = Path("assets/js/antoine-design")
-PARTIAL = Path("layouts/_partials/antoine-design/theme-init.html")
+ICONS_DIR = Path("assets/antoine-design/icons")
+PARTIALS_DIR = Path("layouts/_partials/antoine-design")
+PARTIAL = PARTIALS_DIR / "theme-init.html"
 FONTS_DIR = Path("static/fonts")
 SPRITES_DIR = Path("static/sprites")
 SHARED_JS = ("theme-switch.js", "backdrop.js", "life-divider.js")
@@ -110,6 +113,10 @@ def copies(site: Path, slots: Slots) -> dict[Path, Path]:
     }
     plan[ROOT / "css" / "fonts.css"] = css_dir / "components" / "fonts.css"
     plan |= {ROOT / "js" / name: site / JS_DIR / name for name in SHARED_JS}
+    plan |= {source: site / ICONS_DIR / source.name for source in sorted((ROOT / "icons").glob("*.*"))}
+    plan |= {
+        source: site / PARTIALS_DIR / source.name for source in sorted((ROOT / "partials").glob("*.html"))
+    }
     plan |= {
         source: site / FONTS_DIR / source.relative_to(ROOT / "fonts")
         for source in sorted((ROOT / "fonts").rglob("*"))
