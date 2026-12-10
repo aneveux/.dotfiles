@@ -1,0 +1,52 @@
+/* Badges and tags. A badge (.badge, with --info, --success, --warning or --error for a status) is an
+ * icon and a short pixel label in the text colour on the inset tone, square, with a 4 px line of its
+ * colour on the start side that adds nothing essential: the icon and the label carry the meaning. A
+ * plain badge (a "New") takes the primary line and the sparkles. A tag (.tag) is a square, outlined
+ * pixel label for topics. None of them is interactive. */
+
+@layer components {
+  .badge,
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    color: var(--color-on-surface);
+    font-family: var(--text-pixel-11-font);
+    font-size: var(--text-pixel-11-size);
+    line-height: var(--text-pixel-11-leading);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge {
+    border-inline-start: var(--space-1) solid var(--badge-accent, var(--color-primary));
+    background-color: var(--color-surface-inset);
+  }
+
+  .badge svg {
+    flex-shrink: 0;
+    inline-size: var(--space-3);
+    block-size: var(--space-3);
+  }
+
+  .badge--info {
+    --badge-accent: var(--color-info);
+  }
+
+  .badge--success {
+    --badge-accent: var(--color-success);
+  }
+
+  .badge--warning {
+    --badge-accent: var(--color-warning);
+  }
+
+  .badge--error {
+    --badge-accent: var(--color-error);
+  }
+
+  .tag {
+    border: var(--border-thin) solid var(--color-border);
+  }
+}

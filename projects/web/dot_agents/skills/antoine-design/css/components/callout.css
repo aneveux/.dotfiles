@@ -1,0 +1,50 @@
+/* Callout (.callout, with --info, --success, --warning or --error): a note on the surface tone. The
+ * status is the icon and the pixel label, both in the text colour; the status colour is a 4 px bar
+ * at the start that adds nothing essential. Red is for errors only. */
+
+@layer components {
+  .callout {
+    --link-color: var(--color-link-on-surface);
+    --surface-fill: var(--color-surface);
+    padding: var(--space-4) var(--space-6);
+    border-inline-start: var(--space-1) solid var(--callout-accent, var(--color-neutral));
+    background-color: var(--color-surface);
+  }
+
+  .callout > * + * {
+    margin-block-start: var(--space-2);
+  }
+
+  .callout__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-on-surface);
+    font-family: var(--text-pixel-11-font);
+    font-size: var(--text-pixel-11-size);
+    line-height: var(--text-pixel-11-leading);
+    text-transform: uppercase;
+  }
+
+  .callout__label svg {
+    flex-shrink: 0;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+  }
+
+  .callout--info {
+    --callout-accent: var(--color-info);
+  }
+
+  .callout--success {
+    --callout-accent: var(--color-success);
+  }
+
+  .callout--warning {
+    --callout-accent: var(--color-warning);
+  }
+
+  .callout--error {
+    --callout-accent: var(--color-error);
+  }
+}

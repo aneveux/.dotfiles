@@ -1,0 +1,16 @@
+/* Utilities come last and win. */
+
+@layer utilities {
+  /* Hidden on screen, kept in the accessibility tree. */
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+}

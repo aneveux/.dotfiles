@@ -1,0 +1,33 @@
+/* Icon button (.icon-button): an icon alone, no border, 32 px square with 8 px corners, a tonal fill
+ * of the neutral tone on hover. Its name is in aria-label or a visually hidden span. The background
+ * pause toggle is one (.backdrop__control). */
+
+@layer components {
+  .icon-button {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--space-8);
+    block-size: var(--space-8);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--color-on-surface);
+    cursor: pointer;
+  }
+
+  .icon-button svg {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+  }
+
+  .icon-button:hover {
+    background-color: var(--color-neutral);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .icon-button {
+      transition: background-color var(--duration-fast) var(--ease-out);
+    }
+  }
+}

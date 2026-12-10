@@ -31,6 +31,7 @@ moves in from elsewhere, goes through the `new-site` skill.
 - `modern-web-guidance`: run it before writing HTML, CSS or client-side JS.
 - `frontend-design`: aesthetic direction, typography and layout for new or reshaped UI. A brand
   charte or explicit brief always wins over its defaults.
+- `antoine-design`: the design system for Antoine's personal sites; read it before UI work on one.
 - `hugo`: any change in a Hugo project.
 - `new-site`: create a site that meets the contract, or check and adopt an existing one.
 - `static-hosting`: the server side: the nginx include (headers, CSP, cache), pull-based deploys,
@@ -71,8 +72,11 @@ behind `@supports` or a feature test, with a fallback under 20 lines and no poly
   first in the tab order, to a `main` that takes focus. Every form control has a label.
 - Targets at least 24 by 24 px (WCAG 2.2, 2.5.8), more where the project's target size token says.
 - `lang` on `<html>` matches the copy; a passage in another language carries its own `lang`.
-- Honour `prefers-reduced-motion` for every animation, and no infinite animation without a pause
-  control. Layout reflows at 320 px wide and 200 % zoom.
+- Honour `prefers-reduced-motion` for every animation. A small accent animation (a blinking
+  cursor, a twinkle, a hover or focus effect, a scroll-into-view reveal) runs 5 s at most, then
+  settles, whatever triggered it; a loader runs only while a load is in progress. Only a live
+  background runs indefinitely, behind a pause control. Layout reflows at 320 px wide and 200 %
+  zoom.
 
 ## Security and privacy
 
@@ -88,8 +92,11 @@ behind `@supports` or a feature test, with a fallback under 20 lines and no poly
 ## Performance
 
 - `width` and `height` on every image. Raster images go through Hugo's image processing (resized,
-  WebP, `srcset` where the rendered size varies). The LCP image is eager with
-  `fetchpriority="high"`, every other image lazy.
+  WebP, `srcset` where the rendered size varies). Pixel art is the exception: SVG where possible,
+  otherwise PNG or lossless WebP through Hugo (`nearestNeighbor`, `webp lossless`, a `drawing` or
+  `icon` hint, Hugo 0.163.0 or later), scaled by integer factors only and rendered with
+  `image-rendering: pixelated`. The LCP image is eager with `fetchpriority="high"`, every other
+  image lazy.
 - Fonts: WOFF2 subsets, `font-display: swap`, metric-matched fallbacks, preloads only for the faces
   of the first paint.
 - One CSS bundle, JS as deferred modules, no layout shift from late content.
@@ -104,7 +111,10 @@ behind `@supports` or a feature test, with a fallback under 20 lines and no poly
 
 ## Style
 
-- Design tokens as CSS custom properties: no inline styles, no hex values outside the token block.
+- Design tokens as CSS custom properties: no inline styles, and no hex values in CSS or markup
+  outside the token block. Illustration and sprite files (SVG, PNG) may hold hex values when every
+  colour is from the site's own palette; monochrome icons and pixel motifs use `currentColor` or
+  CSS variables, so they follow the theme.
 - Mobile-first, on a fixed spacing scale (4 px grid). Reuse existing components before adding one.
 - Code, comments, commit messages and technical docs in English; site copy in the language of the
   Language slot.

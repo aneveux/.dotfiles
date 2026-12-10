@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en" data-theme="mocha">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>antoine-design: catalog, Mocha</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components/backdrop.css">
+  <link rel="stylesheet" href="/css/components/badge.css">
+  <link rel="stylesheet" href="/css/components/button.css">
+  <link rel="stylesheet" href="/css/components/callout.css">
+  <link rel="stylesheet" href="/css/components/card.css">
+  <link rel="stylesheet" href="/css/components/code.css">
+  <link rel="stylesheet" href="/css/components/empty-state.css">
+  <link rel="stylesheet" href="/css/components/field.css">
+  <link rel="stylesheet" href="/css/components/icon-button.css">
+  <link rel="stylesheet" href="/css/components/life.css">
+  <link rel="stylesheet" href="/css/components/site-footer.css">
+  <link rel="stylesheet" href="/css/components/site-header.css">
+  <link rel="stylesheet" href="/css/components/skip-link.css">
+  <link rel="stylesheet" href="/css/components/table.css">
+  <link rel="stylesheet" href="/css/components/theme-switch.css">
+  <link rel="stylesheet" href="/css/components/title-glow.css">
+  <link rel="stylesheet" href="/css/utilities.css">
+  <link rel="stylesheet" href="/preview/preview.css">
+  <script type="module" src="/js/theme-switch.js"></script>
+  <script type="module" src="/js/backdrop.js"></script>
+  <script type="module" src="/js/life-divider.js"></script>
+  <script type="module" src="/preview/catalog.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+
+  <header class="site-header">
+    <div class="container site-header__bar">
+      <a class="site-header__name" href="#main">antoine-design</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="link-draw" href="#tokens" aria-current="page">Tokens</a></li>
+          <li><a class="link-draw" href="#components">Components</a></li>
+          <li><a class="link-draw" href="#motifs">Motifs</a></li>
+          <li><a class="link-draw" href="#creatures">Creatures</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="Dark theme" hidden>
+        <span class="theme-switch__icon" aria-hidden="true">
+          <svg class="theme-switch__moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4A8 8 0 1 0 20 12A6 6 0 0 1 12 4z"/></svg>
+          <svg class="theme-switch__sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M19 12h2M3 12h2M12 19v2M12 3v2M16.95 16.95l1.41 1.41M5.64 5.64l1.41 1.41M7.05 16.95l-1.41 1.41M18.36 5.64l-1.41 1.41"/></svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="container section">
+      <p class="catalog__kicker">Design system, version 0.2.0, Mocha (night)</p>
+      <h1 class="title-glow">A sharp base, with pixels where they earn it</h1>
+      <p class="catalog__lead measure">
+        The catalog of antoine-design: every token and component of Antoine Neveux's personal
+        sites, in Catppuccin Mocha. <a href="/preview/preview.html">The same page in Latte</a>
+        shows the day theme.
+      </p>
+      <p class="catalog__note measure">
+        A reference page, exempt from the motion budget: it shows every effect, and its two live
+        backgrounds start paused, one playing at a time.
+      </p>
+    </section>
+
+    <section class="container section" id="tokens" aria-labelledby="tokens-title">
+      <h2 id="tokens-title">Tokens</h2>
+
+      <h3>Colour roles</h3>
+      <p class="measure">Pure Catppuccin. Each role holds a Latte and a Mocha colour; CONTRAST.md checks every text and UI pair.</p>
+      <ul class="swatches">
+        <li class="swatch" data-role="bg"><span><span class="swatch__name">bg</span><span class="swatch__value">base, the page</span></span></li>
+        <li class="swatch" data-role="surface"><span><span class="swatch__name">surface</span><span class="swatch__value">mantle, panels</span></span></li>
+        <li class="swatch" data-role="surface-inset"><span><span class="swatch__name">surface-inset</span><span class="swatch__value">crust, code and inputs</span></span></li>
+        <li class="swatch" data-role="on-surface"><span><span class="swatch__name">on-surface</span><span class="swatch__value">text</span></span></li>
+        <li class="swatch" data-role="muted"><span><span class="swatch__name">muted</span><span class="swatch__value">subtext1 / subtext0</span></span></li>
+        <li class="swatch" data-role="primary"><span><span class="swatch__name">primary</span><span class="swatch__value">mauve</span></span></li>
+        <li class="swatch" data-role="on-primary"><span><span class="swatch__name">on-primary</span><span class="swatch__value">base / crust</span></span></li>
+        <li class="swatch" data-role="secondary"><span><span class="swatch__name">secondary</span><span class="swatch__value">text / lavender</span></span></li>
+        <li class="swatch" data-role="tertiary"><span><span class="swatch__name">tertiary</span><span class="swatch__value">peach, decoration</span></span></li>
+        <li class="swatch" data-role="neutral"><span><span class="swatch__name">neutral</span><span class="swatch__value">surface1, hairlines</span></span></li>
+        <li class="swatch" data-role="link"><span><span class="swatch__name">link</span><span class="swatch__value">mauve, on bg</span></span></li>
+        <li class="swatch" data-role="link-on-surface"><span><span class="swatch__name">link-on-surface</span><span class="swatch__value">text / mauve</span></span></li>
+        <li class="swatch" data-role="focus"><span><span class="swatch__name">focus</span><span class="swatch__value">mauve</span></span></li>
+        <li class="swatch" data-role="border"><span><span class="swatch__name">border</span><span class="swatch__value">subtext0 / overlay0</span></span></li>
+        <li class="swatch" data-role="info"><span><span class="swatch__name">info</span><span class="swatch__value">blue, bars only</span></span></li>
+        <li class="swatch" data-role="success"><span><span class="swatch__name">success</span><span class="swatch__value">green, bars only</span></span></li>
+        <li class="swatch" data-role="warning"><span><span class="swatch__name">warning</span><span class="swatch__value">yellow, bars only</span></span></li>
+        <li class="swatch" data-role="error"><span><span class="swatch__name">error</span><span class="swatch__value">red, bars only</span></span></li>
+        <li class="swatch" data-role="glow"><span><span class="swatch__name">glow</span><span class="swatch__value">mauve, title and button glow</span></span></li>
+        <li class="swatch" data-role="brand-from"><span><span class="swatch__name">brand-from</span><span class="swatch__value">mauve, the name's gradient</span></span></li>
+        <li class="swatch" data-role="brand-to"><span><span class="swatch__name">brand-to</span><span class="swatch__value">text / lavender</span></span></li>
+        <li class="swatch" data-role="motif-dim"><span><span class="swatch__name">motif-dim</span><span class="swatch__value">surface1, cells</span></span></li>
+        <li class="swatch" data-role="motif-bright"><span><span class="swatch__name">motif-bright</span><span class="swatch__value">subtext0 / text</span></span></li>
+        <li class="swatch" data-role="motif-1"><span><span class="swatch__name">motif-1</span><span class="swatch__value">mauve</span></span></li>
+        <li class="swatch" data-role="motif-2"><span><span class="swatch__name">motif-2</span><span class="swatch__value">blue</span></span></li>
+        <li class="swatch" data-role="motif-3"><span><span class="swatch__name">motif-3</span><span class="swatch__value">pink</span></span></li>
+        <li class="swatch" data-role="motif-4"><span><span class="swatch__name">motif-4</span><span class="swatch__value">peach</span></span></li>
+        <li class="swatch" data-role="motif-5"><span><span class="swatch__name">motif-5</span><span class="swatch__value">teal</span></span></li>
+      </ul>
+
+      <h3>Type</h3>
+      <div class="specimens">
+        <p class="specimen"><span class="specimen__meta">brand · Geist 25/1, 800, -0.02em</span><span class="specimen--brand">antoine-design</span></p>
+        <p class="specimen"><span class="specimen__meta">headline-xl · Geist 49/1.1, 600</span><span class="specimen--headline-xl">Colonies of light</span></p>
+        <p class="specimen"><span class="specimen__meta">headline-lg · Geist 39/1.15, 600</span><span class="specimen--headline-lg">Colonies of light</span></p>
+        <p class="specimen"><span class="specimen__meta">headline-md · Geist 31/1.2, 600</span><span class="specimen--headline-md">Colonies of light</span></p>
+        <p class="specimen"><span class="specimen__meta">headline-sm · Geist 25/1.25, 600</span><span class="specimen--headline-sm">Colonies of light</span></p>
+        <p class="specimen"><span class="specimen__meta">headline-xs · Geist 20/1.3, 600</span><span class="specimen--headline-xs">Colonies of light</span></p>
+        <p class="specimen"><span class="specimen__meta">body-md · Geist 16/1.6</span><span class="specimen--body-md">Every cell with two or three live neighbours survives; « une cellule morte entourée de trois vivantes naît ».</span></p>
+        <p class="specimen"><span class="specimen__meta">body-sm · Geist 14/1.5</span><span class="specimen--body-sm">A caption, a date, the small print under a table.</span></p>
+        <p class="specimen"><span class="specimen__meta">label-md · Geist 16/1.5, 600</span><span class="specimen--label-md">Button and control labels</span></p>
+        <p class="specimen"><span class="specimen__meta">code · Geist Mono 15/1.6, ligatures off</span><span class="specimen--code">const next = alive &amp;&amp; (n === 2 || n === 3) || n === 3;</span></p>
+        <p class="specimen"><span class="specimen__meta">pixel-11 · Departure Mono 11/16</span><span class="specimen--pixel-11">LABELS, NAVIGATION, META</span></p>
+        <p class="specimen"><span class="specimen__meta">pixel-22 · Departure Mono 22/24</span><span class="specimen--pixel-22">antoine-design</span></p>
+        <p class="specimen"><span class="specimen__meta">pixel-33 · Departure Mono 33/40</span><span class="specimen--pixel-33">404</span></p>
+        <p class="specimen"><span class="specimen__meta">pixel-44 · Departure Mono 44/48</span><span class="specimen--pixel-44">B3/S23</span></p>
+      </div>
+
+      <h3>Space</h3>
+      <p class="measure">A 4 px scale; 64 to 128 px between major sections; reading text capped at 30.5em, about 68 characters; a wide band of 1200 px.</p>
+      <div class="spaces">
+        <span class="space-step" data-step="1">space-1 · 4</span>
+        <span class="space-step" data-step="2">space-2 · 8</span>
+        <span class="space-step" data-step="3">space-3 · 12</span>
+        <span class="space-step" data-step="4">space-4 · 16</span>
+        <span class="space-step" data-step="6">space-6 · 24</span>
+        <span class="space-step" data-step="8">space-8 · 32</span>
+        <span class="space-step" data-step="12">space-12 · 48</span>
+        <span class="space-step" data-step="16">space-16 · 64</span>
+        <span class="space-step" data-step="24">space-24 · 96</span>
+        <span class="space-step" data-step="32">space-32 · 128</span>
+      </div>
+
+      <h3>Motion</h3>
+      <p class="measure">
+        Durations 120, 200 and 400 ms; a 400 ms tick per generation or star frame; a crisp ease-out for
+        the structure, stepped timing for the pixel accents. The theme switch grows the new theme as a
+        circle in 700 ms, in-out, while its icon spins with a spring. Under reduced motion every change
+        is instant and the backgrounds start paused.
+      </p>
+    </section>
+
+    <section class="container section" id="components" aria-labelledby="components-title">
+      <h2 id="components-title">Components</h2>
+
+      <h3>Links</h3>
+      <p class="measure">On the page, <a href="#components">a link is mauve and underlined</a>, the underline turning mauve and thicker on hover and focus.</p>
+      <div class="catalog__panel measure">
+        <p>On a panel, <a href="#components">a link takes the text colour</a> in Latte, underlined, and its underline turns mauve on hover and focus.</p>
+      </div>
+
+      <h3>Buttons</h3>
+      <div class="cluster">
+        <button type="button" class="button"><svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h3v6h-3zM5 1h3v6h-3zM3 2h2v1h-2z"/></svg>Read the notes</button>
+        <button type="button" class="button button--secondary">Secondary action</button>
+        <a class="button button--secondary" href="#components">A link as a button</a>
+      </div>
+
+      <h3>Badges and tags</h3>
+      <div class="cluster">
+        <span class="badge"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h1v2h-1zM0 2h5v1h-5zM2 3h1v2h-1zM5 4h1v1h-1zM4 5h3v1h-3zM5 6h1v1h-1z"/></svg>New</span>
+        <span class="badge badge--info"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v2h-2zM2 3h3v1h-3zM3 4h2v3h-2zM2 7h4v1h-4z"/></svg>Draft</span>
+        <span class="badge badge--success"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h1v1h-1zM6 2h2v1h-2zM0 3h1v1h-1zM5 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2z"/></svg>Shipped</span>
+        <span class="badge badge--warning"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v5h-2zM3 6h2v2h-2z"/></svg>Stale</span>
+        <span class="badge badge--error"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM6 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h4v1h-4zM3 3h2v1h-2zM2 4h4v1h-4zM1 5h2v1h-2zM5 5h2v1h-2zM0 6h2v1h-2zM6 6h2v1h-2z"/></svg>Broken</span>
+        <span class="tag">#jvm</span>
+        <span class="tag">#linux</span>
+        <span class="tag">#cellular-automata</span>
+      </div>
+
+      <h3>Cards</h3>
+      <div class="grid">
+        <article class="card">
+          <p class="card__meta">2026-12-10 · notes</p>
+          <h4 class="card__title">A glider crosses the grid</h4>
+          <p>Five cells, four generations, one step down and to the right. <a href="#motifs">See it move</a>.</p>
+        </article>
+        <a class="card" href="#motifs">
+          <p class="card__meta">A card that links</p>
+          <h4 class="card__title">The whole card is the link</h4>
+          <p>It lifts on hover and focus, and its hairline turns mauve.</p>
+        </a>
+        <article class="card card--highlight">
+          <p class="card__meta">Featured</p>
+          <h4 class="card__title">Refactoring code, evolving monsters</h4>
+          <p>A highlighted card takes the control border and a peach bar. <a href="#creatures">Meet the creatures</a>.</p>
+        </article>
+      </div>
+
+      <h3>Code</h3>
+      <p class="measure">Inline, <code>mise run tokens</code> sits on the inset tone.</p>
+      <figure class="code-block">
+        <figcaption class="code-block__caption">life.js</figcaption>
+        <pre tabindex="0"><code>function step(alive, neighbours) {
+  return neighbours === 3 || (alive &amp;&amp; neighbours === 2);
+}</code></pre>
+      </figure>
+      <figure class="terminal">
+        <figcaption class="terminal__caption">Terminal</figcaption>
+        <pre tabindex="0"><code><span class="terminal__prompt">~/projects/web $</span> mise -C .agents/skills/antoine-design run tokens
+<span class="terminal__output">44 pairs and 13 type styles, all passing</span>
+<span class="terminal__prompt">~/projects/web $</span> <span class="terminal__cursor"></span></code></pre>
+      </figure>
+
+      <h3>Callouts</h3>
+      <div class="stack measure">
+        <div class="callout callout--info" role="note">
+          <p class="callout__label"><svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v2h-2zM2 3h3v1h-3zM3 4h2v3h-2zM2 7h4v1h-4z"/></svg>Note</p>
+          <p>The status is the icon and the label; the blue bar adds nothing a reader needs.</p>
+        </div>
+        <div class="callout callout--success" role="note">
+          <p class="callout__label"><svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h1v1h-1zM6 2h2v1h-2zM0 3h1v1h-1zM5 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2z"/></svg>Done</p>
+          <p>Every pair passes in both themes.</p>
+        </div>
+        <div class="callout callout--warning" role="note">
+          <p class="callout__label"><svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v5h-2zM3 6h2v2h-2z"/></svg>Careful</p>
+          <p>Departure Mono stays at 11, 22, 33 or 44 px.</p>
+        </div>
+        <div class="callout callout--error" role="note">
+          <p class="callout__label"><svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM6 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h4v1h-4zM3 3h2v1h-2zM2 4h4v1h-4zM1 5h2v1h-2zM5 5h2v1h-2zM0 6h2v1h-2zM6 6h2v1h-2z"/></svg>Error</p>
+          <p>Red is for errors only. <a href="#components">Read why</a>.</p>
+        </div>
+      </div>
+
+      <h3>Table</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Still lifes and oscillators">
+        <table class="table">
+          <caption>Small patterns of the Game of Life</caption>
+          <thead>
+            <tr><th scope="col">Pattern</th><th scope="col">Kind</th><th scope="col" class="table__number">Cells</th><th scope="col" class="table__number">Period</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Block</td><td>still life</td><td class="table__number">4</td><td class="table__number">1</td></tr>
+            <tr><td>Blinker</td><td>oscillator</td><td class="table__number">3</td><td class="table__number">2</td></tr>
+            <tr><td>Glider</td><td>spaceship</td><td class="table__number">5</td><td class="table__number">4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="catalog__note">The same table in the compact density:</p>
+      <div class="table-scroll density-compact" tabindex="0" role="region" aria-label="Still lifes and oscillators, compact">
+        <table class="table">
+          <thead>
+            <tr><th scope="col">Pattern</th><th scope="col">Kind</th><th scope="col" class="table__number">Cells</th><th scope="col" class="table__number">Period</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Beehive</td><td>still life</td><td class="table__number">6</td><td class="table__number">1</td></tr>
+            <tr><td>Toad</td><td>oscillator</td><td class="table__number">6</td><td class="table__number">2</td></tr>
+            <tr><td>Pulsar</td><td>oscillator</td><td class="table__number">48</td><td class="table__number">3</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Text input</h3>
+      <div class="stack">
+        <div class="field">
+          <label class="field__label" for="seed">Seed</label>
+          <span class="field__hint" id="seed-hint">A pattern name, like glider or pulsar.</span>
+          <input class="field__input" id="seed" name="seed" type="text" aria-describedby="seed-hint" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label class="field__label" for="tick">Tick</label>
+          <span class="field__hint" id="tick-hint">Milliseconds per generation, 300 to 500.</span>
+          <input class="field__input" id="tick" name="tick" type="text" inputmode="numeric" value="40" aria-invalid="true" aria-describedby="tick-hint tick-error">
+          <p class="field__error" id="tick-error"><svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM6 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h4v1h-4zM3 3h2v1h-2zM2 4h4v1h-4zM1 5h2v1h-2zM5 5h2v1h-2zM0 6h2v1h-2zM6 6h2v1h-2z"/></svg>Enter a tick between 300 and 500.</p>
+        </div>
+      </div>
+
+      <h3>Theme switch</h3>
+      <p class="measure">In the header: the sun by night, the moon by day. The new theme grows from it as a circle.</p>
+    </section>
+
+    <section class="container section" id="motifs" aria-labelledby="motifs-title">
+      <h2 id="motifs-title">Motifs</h2>
+
+      <h3>Game of Life divider</h3>
+      <p class="measure">Static by default:</p>
+      <hr class="life-divider">
+      <p class="measure">The live variant runs a few generations once in view, 5 s at most, then settles:</p>
+      <hr class="life-divider life-divider--live">
+
+      <h3>Glider loader</h3>
+      <div class="cluster">
+        <button type="button" class="button button--secondary" id="simulate-load" aria-pressed="false">Simulate load</button>
+        <span class="glider-loader" role="status" id="loader" hidden><span class="glider-loader__glider" aria-hidden="true"></span>Loading</span>
+      </div>
+
+      <h3>Live backgrounds</h3>
+      <p class="measure">Both start paused here; playing one pauses the other. The choice is remembered for the whole site.</p>
+      <div class="stack">
+        <div class="backdrop" data-backdrop="life" data-start="paused">
+          <canvas class="backdrop__canvas" aria-hidden="true"></canvas>
+          <div class="backdrop__content measure">
+            <h4>Game of Life</h4>
+            <p>B3/S23 on a torus, one generation per 400 ms, in the dim tone: an ambient layer, low contrast on purpose.</p>
+          </div>
+          <button type="button" class="icon-button backdrop__control" hidden>
+            <span class="backdrop__label visually-hidden" data-pause="Pause the background" data-play="Play the background">Play the background</span>
+            <svg class="backdrop__pause" viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h2v8h-2zM5 0h2v8h-2z"/></svg>
+            <svg class="backdrop__play" viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h1v1h-1zM1 1h2v1h-2zM1 2h3v1h-3zM1 3h4v2h-4zM1 5h3v1h-3zM1 6h2v1h-2zM1 7h1v1h-1z"/></svg>
+          </button>
+        </div>
+        <div class="backdrop" data-backdrop="space" data-start="paused">
+          <canvas class="backdrop__canvas" aria-hidden="true"></canvas>
+          <div class="backdrop__content measure">
+            <h4>Pixel space</h4>
+            <p>Square stars that blink on and off, and a galaxy of pixel clusters turning one step per frame. Over a background, panels and cards turn to glass.</p>
+          </div>
+          <button type="button" class="icon-button backdrop__control" hidden>
+            <span class="backdrop__label visually-hidden" data-pause="Pause the background" data-play="Play the background">Play the background</span>
+            <svg class="backdrop__pause" viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h2v8h-2zM5 0h2v8h-2z"/></svg>
+            <svg class="backdrop__play" viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h1v1h-1zM1 1h2v1h-2zM1 2h3v1h-3zM1 3h4v2h-4zM1 5h3v1h-3zM1 6h2v1h-2zM1 7h1v1h-1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section" id="creatures" aria-labelledby="creatures-title">
+      <h2 id="creatures-title">Creatures</h2>
+      <p class="measure">Original pixel creatures, 16 by 16, a crust outline, Catppuccin colours only, shown at a whole scale.</p>
+      <div class="creatures">
+        <figure class="creature">
+          <img src="/sprites/glidy.svg" width="64" height="64" alt="Glidy, a mauve beetle with a glider on its back">
+          <figcaption><strong>Glidy</strong>, always off somewhere on a diagonal.</figcaption>
+        </figure>
+        <figure class="creature">
+          <img src="/sprites/tortle.svg" width="64" height="64" alt="Tortle, a small green tortoise">
+          <figcaption><strong>Tortle</strong>, patient, guides the lost.</figcaption>
+        </figure>
+        <figure class="creature">
+          <img src="/sprites/nullbit.svg" width="64" height="64" alt="Nullbit, a square blue monster with one antenna">
+          <figcaption><strong>Nullbit</strong>, keeper of empty lists.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Empty state</h3>
+      <div class="catalog__panel">
+        <div class="empty-state">
+          <img class="empty-state__creature" src="/sprites/nullbit.svg" width="64" height="64" alt="">
+          <h4 class="empty-state__title">Nothing here yet</h4>
+          <p>Nullbit keeps the list warm until the first note lands.</p>
+          <a class="button" href="#main">Back to the top</a>
+        </div>
+      </div>
+
+      <h3>404</h3>
+      <div class="empty-state">
+        <img class="empty-state__creature" src="/sprites/tortle.svg" width="128" height="128" alt="">
+        <p class="empty-state__code">404</p>
+        <h4 class="empty-state__title">This page went for a walk</h4>
+        <p>Tortle looked everywhere. It may have moved, or never existed.</p>
+        <a class="button button--secondary" href="#main">Take me home</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <ul class="site-footer__links">
+        <li><a href="/preview/preview.html">Latte catalog</a></li>
+        <li><a href="/preview/spike.html">Theme switch spike</a></li>
+        <li><a href="#main">Back to the top</a></li>
+      </ul>
+      <p class="site-footer__signature">antoine-design 0.2.0 · catppuccin · geist · departure mono</p>
+    </div>
+  </footer>
+</body>
+</html>

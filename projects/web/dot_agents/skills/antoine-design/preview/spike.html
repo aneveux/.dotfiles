@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>(function(){try{var e=localStorage.getItem("antoine-design:theme");(e==="latte"||e==="mocha")&&(document.documentElement.dataset.theme=e,document.querySelector("meta[name=color-scheme]").content=e==="latte"?"light":"dark")}catch{}})()</script>
+  <title>antoine-design: theme switch spike</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components/button.css">
+  <link rel="stylesheet" href="/css/components/card.css">
+  <link rel="stylesheet" href="/css/components/theme-switch.css">
+  <link rel="stylesheet" href="/preview/preview.css">
+  <script type="module" src="/js/theme-switch.js"></script>
+</head>
+<body>
+  <div class="preview">
+    <header class="preview__bar">
+      <span class="preview__name">antoine-design</span>
+      <button type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="Dark theme" hidden>
+        <span class="theme-switch__icon" aria-hidden="true">
+          <svg class="theme-switch__moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4A8 8 0 1 0 20 12A6 6 0 0 1 12 4z"/></svg>
+          <svg class="theme-switch__sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M19 12h2M3 12h2M12 19v2M12 3v2M16.95 16.95l1.41 1.41M5.64 5.64l1.41 1.41M7.05 16.95l-1.41 1.41M18.36 5.64l-1.41 1.41"/></svg>
+        </span>
+      </button>
+    </header>
+
+    <main>
+      <section class="preview__section">
+        <h1>Conway would approve</h1>
+        <p>
+          A sharp, modern base in pure Catppuccin, with pixel accents where they earn their place.
+          This page switches between Latte and Mocha; <a href="#code">links stay underlined</a> in
+          both, so they never rely on colour alone.
+        </p>
+      </section>
+
+      <section class="preview__section">
+        <h2>Buttons</h2>
+        <div class="preview__row">
+          <button type="button" class="button">Primary action</button>
+          <button type="button" class="button button--secondary">Secondary action</button>
+        </div>
+      </section>
+
+      <section class="preview__section">
+        <h2>Card</h2>
+        <article class="card">
+          <p class="card__meta">2026-12-10 · notes</p>
+          <h3 class="card__title">A glider crosses the grid</h3>
+          <p>On a surface, links turn to <a href="#code">the text colour in Latte</a> and keep their underline.</p>
+        </article>
+      </section>
+
+      <section class="preview__section" id="code">
+        <h2>Code</h2>
+        <pre class="preview__code"><code>$ mise -C ~/projects/web/.agents/skills/antoine-design run tokens
+44 pairs and 13 type styles, all passing</code></pre>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+/* Skip link: the first focusable element of the page, off screen until it receives focus, then
+ * pinned to the top left of the viewport. Its target, the page's <main>, has tabindex="-1". */
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: var(--z-skip-link);
+    padding: var(--space-2) var(--space-4);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--text-label-md-font);
+    font-size: var(--text-label-md-size);
+    font-weight: var(--text-label-md-weight);
+    line-height: var(--text-label-md-leading);
+    text-decoration: none;
+  }
+
+  .skip-link:not(:focus) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

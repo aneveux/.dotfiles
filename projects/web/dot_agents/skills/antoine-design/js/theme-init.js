@@ -1,0 +1,1 @@
+(function(){try{var e=localStorage.getItem("antoine-design:theme");(e==="latte"||e==="mocha")&&(document.documentElement.dataset.theme=e,document.querySelector("meta[name=color-scheme]").content=e==="latte"?"light":"dark")}catch{}})()

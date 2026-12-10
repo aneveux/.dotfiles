@@ -1,0 +1,96 @@
+/* Game of Life motifs: the divider and the glider loader. Both are monochrome, drawn in a colour
+ * token through CSS, so they follow the theme.
+ *
+ * Divider (<hr class="life-divider">): a band of still lifes and oscillators on the 8 px cell grid,
+ * a mask over the motif colour. Static. The live variant (.life-divider--live, js/life-divider.js)
+ * runs a few generations once it comes into view, 5 s at most, then settles. js/life-divider.js
+ * reads its seed from this mask, so the pattern lives only here: unit squares, "M<x> <y>h1v1h-1z".
+ *
+ * Glider loader (.glider-loader): the glider's four phases, one per step, in a 4 by 4 cell box,
+ * while the loader is shown; the page shows it only while something loads. Under reduced motion it
+ * holds the first phase. */
+
+@layer components {
+  .life-divider {
+    block-size: calc(3 * var(--cell));
+    margin-block: var(--space-12);
+    border: 0;
+    background-color: var(--color-motif-dim);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 3' width='240' height='24' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM11 0h1v1h-1zM12 1h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM14 1h1v1h-1zM17 1h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM21 2h1v1h-1zM25 1h1v1h-1zM26 1h1v1h-1zM27 1h1v1h-1z'/%3E%3C/svg%3E");
+    mask-repeat: repeat-x;
+    mask-size: calc(30 * var(--cell)) 100%;
+    mask-position: 0 0;
+  }
+
+  .glider-loader {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-on-surface);
+    font-family: var(--text-pixel-11-font);
+    font-size: var(--text-pixel-11-size);
+    line-height: var(--text-pixel-11-leading);
+    text-transform: uppercase;
+  }
+
+  .glider-loader[hidden] {
+    display: none;
+  }
+
+  .glider-loader__glider {
+    --c: var(--cell);
+    --half: calc(var(--cell) / 2);
+    position: relative;
+    inline-size: calc(4 * var(--cell));
+    block-size: calc(4 * var(--cell));
+    color: var(--color-primary);
+  }
+
+  .glider-loader__glider::before {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--half);
+    inset-inline-start: var(--half);
+    box-shadow:
+      calc(1 * var(--c)) 0 0 var(--half) currentColor,
+      calc(2 * var(--c)) calc(1 * var(--c)) 0 var(--half) currentColor,
+      0 calc(2 * var(--c)) 0 var(--half) currentColor,
+      calc(1 * var(--c)) calc(2 * var(--c)) 0 var(--half) currentColor,
+      calc(2 * var(--c)) calc(2 * var(--c)) 0 var(--half) currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .glider-loader__glider::before {
+      animation: glider calc(4 * var(--duration-base)) step-end infinite;
+    }
+  }
+
+  @keyframes glider {
+    25% {
+      box-shadow:
+        0 calc(1 * var(--c)) 0 var(--half) currentColor,
+        calc(2 * var(--c)) calc(1 * var(--c)) 0 var(--half) currentColor,
+        calc(1 * var(--c)) calc(2 * var(--c)) 0 var(--half) currentColor,
+        calc(2 * var(--c)) calc(2 * var(--c)) 0 var(--half) currentColor,
+        calc(1 * var(--c)) calc(3 * var(--c)) 0 var(--half) currentColor;
+    }
+
+    50% {
+      box-shadow:
+        calc(2 * var(--c)) calc(1 * var(--c)) 0 var(--half) currentColor,
+        0 calc(2 * var(--c)) 0 var(--half) currentColor,
+        calc(2 * var(--c)) calc(2 * var(--c)) 0 var(--half) currentColor,
+        calc(1 * var(--c)) calc(3 * var(--c)) 0 var(--half) currentColor,
+        calc(2 * var(--c)) calc(3 * var(--c)) 0 var(--half) currentColor;
+    }
+
+    75% {
+      box-shadow:
+        calc(1 * var(--c)) calc(1 * var(--c)) 0 var(--half) currentColor,
+        calc(2 * var(--c)) calc(2 * var(--c)) 0 var(--half) currentColor,
+        calc(3 * var(--c)) calc(2 * var(--c)) 0 var(--half) currentColor,
+        calc(1 * var(--c)) calc(3 * var(--c)) 0 var(--half) currentColor,
+        calc(2 * var(--c)) calc(3 * var(--c)) 0 var(--half) currentColor;
+    }
+  }
+}

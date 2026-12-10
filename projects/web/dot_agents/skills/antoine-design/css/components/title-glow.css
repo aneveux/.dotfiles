@@ -1,0 +1,35 @@
+/* Title glow (.title-glow): the hero effect of the main title. The letters glow softly in the glow
+ * colour, and a band of the primary colour sweeps through them three times on load, 1.5 s each, the
+ * most the 5 s rule allows, then the title rests in the text colour. No halo behind it. The band is
+ * the primary colour on the page, so the title keeps its contrast at every moment. Under reduced
+ * motion the letters only glow. */
+
+@layer components {
+  .title-glow {
+    text-shadow: 0 0 var(--space-8) color-mix(in srgb, var(--color-glow) 45%, transparent);
+  }
+
+  @supports (background-clip: text) {
+    @media (prefers-reduced-motion: no-preference) {
+      .title-glow {
+        background:
+          linear-gradient(
+            100deg,
+            var(--color-on-surface) 42%,
+            var(--color-primary) 50%,
+            var(--color-on-surface) 58%
+          )
+          100% 0 / 300% 100% no-repeat;
+        background-clip: text;
+        color: transparent;
+        animation: title-shine var(--duration-shine) var(--ease-in-out) 300ms 3 both;
+      }
+    }
+  }
+
+  @keyframes title-shine {
+    to {
+      background-position: 0 0;
+    }
+  }
+}

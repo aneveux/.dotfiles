@@ -1,0 +1,68 @@
+/* Backdrop (.backdrop, data-backdrop="life" or "space"): a live background in the wide band, drawn by
+ * js/backdrop.js on a canvas that is decoration only (aria-hidden). The Game of Life runs on the page
+ * tone, the space scene on the inset tone. Without script, or before the first frame, the backdrop
+ * is its plain tone. Content sits above the canvas; the pause toggle is an icon button
+ * (icon-button.css) in the bottom corner. */
+
+@layer components {
+  .backdrop {
+    --surface-fill: var(--color-bg);
+    position: relative;
+    isolation: isolate;
+    min-block-size: calc(40 * var(--cell));
+    overflow: hidden;
+    border: var(--border-thin) solid var(--color-neutral);
+    background-color: var(--surface-fill);
+  }
+
+  .backdrop[data-backdrop="space"] {
+    --link-color: var(--color-link-on-surface);
+    --surface-fill: var(--color-surface-inset);
+  }
+
+  .backdrop__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100%;
+    image-rendering: pixelated;
+  }
+
+  /* Content sits on a panel: text over live cells would lose its contrast. The panel is glass where
+     backdrop-filter exists (75 % of the backdrop's tone, the cells blurred behind), solid elsewhere. */
+  .backdrop__content {
+    position: relative;
+    inline-size: fit-content;
+    max-inline-size: min(100% - 2 * var(--space-6), var(--measure));
+    margin: var(--space-8) var(--space-6);
+    padding: var(--space-4) var(--space-6);
+    border: var(--border-thin) solid var(--color-neutral);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-fill);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .backdrop__content {
+      border-color: color-mix(in srgb, var(--color-on-surface) 18%, transparent);
+      background-color: color-mix(in srgb, var(--surface-fill) 75%, transparent);
+      backdrop-filter: blur(var(--space-4)) saturate(1.3);
+    }
+  }
+
+  .backdrop > .backdrop__control {
+    position: absolute;
+    inset-block-end: var(--space-3);
+    inset-inline-end: var(--space-3);
+    z-index: var(--z-backdrop-control);
+  }
+
+  .backdrop > .backdrop__control[hidden] {
+    display: none;
+  }
+
+  .backdrop__control:not([data-playing]) .backdrop__pause,
+  .backdrop__control[data-playing] .backdrop__play {
+    display: none;
+  }
+}

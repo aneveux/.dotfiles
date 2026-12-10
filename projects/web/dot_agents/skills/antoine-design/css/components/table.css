@@ -1,0 +1,45 @@
+/* Table (.table inside .table-scroll): hairline rows, a header row on the surface tone in pixel
+ * labels, numbers in tabular figures. The wrapper scrolls on narrow screens; give it tabindex="0",
+ * role="region" and an aria-label so the keyboard can reach it. In .density-compact the cells take
+ * the smaller steps. */
+
+@layer components {
+  .table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .table {
+    inline-size: 100%;
+    border-block: var(--border-thin) solid var(--color-neutral);
+  }
+
+  .table caption {
+    padding-block-end: var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-body-sm-size);
+    line-height: var(--text-body-sm-leading);
+    text-align: start;
+  }
+
+  .table :is(th, td) {
+    padding: var(--pad-block, var(--space-3)) var(--pad-inline, var(--space-4));
+    border-block-end: var(--border-thin) solid var(--color-neutral);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .table thead th {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--text-pixel-11-font);
+    font-size: var(--text-pixel-11-size);
+    font-weight: var(--text-pixel-11-weight);
+    line-height: var(--text-pixel-11-leading);
+    text-transform: uppercase;
+  }
+
+  .table .table__number {
+    text-align: end;
+  }
+}

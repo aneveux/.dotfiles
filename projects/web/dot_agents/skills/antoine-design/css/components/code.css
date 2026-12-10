@@ -1,0 +1,75 @@
+/* Code. Inline code sits on the inset tone. A code block (.code-block) is a scrollable region on
+ * the inset tone, with a pixel caption for the file or the language; give the <pre> tabindex="0"
+ * so the keyboard can scroll it. A terminal (.terminal) shows a prompt, a command and its output;
+ * its block cursor blinks five times, 5 s, then stays lit. Geist Mono's coding ligatures stay off
+ * (the font's default). */
+
+@layer components {
+  :where(:not(pre) > code) {
+    padding: 0 var(--space-1);
+    background-color: var(--color-surface-inset);
+    color: var(--color-on-surface);
+  }
+
+  .code-block,
+  .terminal {
+    --link-color: var(--color-link-on-surface);
+    --surface-fill: var(--color-surface-inset);
+    border: var(--border-thin) solid var(--color-neutral);
+    background-color: var(--color-surface-inset);
+    color: var(--color-on-surface);
+  }
+
+  .code-block__caption,
+  .terminal__caption {
+    max-inline-size: none;
+    padding: var(--space-2) var(--space-4);
+    border-block-end: var(--border-thin) solid var(--color-neutral);
+    color: var(--color-muted);
+    font-family: var(--text-pixel-11-font);
+    font-size: var(--text-pixel-11-size);
+    line-height: var(--text-pixel-11-leading);
+    text-transform: uppercase;
+  }
+
+  .code-block pre,
+  .terminal pre {
+    margin: 0;
+    padding: var(--space-4);
+    overflow-x: auto;
+    tab-size: 2;
+  }
+
+  .code-block pre:focus-visible,
+  .terminal pre:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .terminal__prompt {
+    color: var(--color-secondary);
+  }
+
+  .terminal__output {
+    color: var(--color-muted);
+  }
+
+  .terminal__cursor {
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 1.1em;
+    vertical-align: text-bottom;
+    background-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .terminal__cursor {
+      animation: terminal-blink 1s steps(1, jump-end) 5;
+    }
+  }
+
+  @keyframes terminal-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}

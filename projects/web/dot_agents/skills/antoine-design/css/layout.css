@@ -1,0 +1,48 @@
+/* Layout: a wide band for heroes, backgrounds and grids, text kept to the reading measure, generous
+ * space between major sections. Mobile first; nothing here needs a breakpoint. .density-compact
+ * moves a block to the smaller steps of the same scale, for pages that need everything on screen. */
+
+@layer layout {
+  .container {
+    inline-size: min(100% - 2 * var(--gutter), var(--wide));
+    margin-inline: auto;
+  }
+
+  .measure {
+    max-inline-size: var(--measure);
+  }
+
+  .section {
+    padding-block-start: var(--section);
+  }
+
+  .section:last-child {
+    padding-block-end: var(--section);
+  }
+
+  .stack > * + * {
+    margin-block-start: var(--stack-space, var(--space-6));
+  }
+
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cluster-space, var(--space-4));
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--grid-space, var(--space-6));
+  }
+
+  .density-compact {
+    --stack-space: var(--space-3);
+    --cluster-space: var(--space-2);
+    --grid-space: var(--space-3);
+    --pad-block: var(--space-1);
+    --pad-inline: var(--space-2);
+    --card-pad: var(--space-3);
+  }
+}

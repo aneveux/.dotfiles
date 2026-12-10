@@ -1,0 +1,6 @@
+# The new-site starter's Python style, for the skill's scripts.
+line-length = 110
+target-version = "py315"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]

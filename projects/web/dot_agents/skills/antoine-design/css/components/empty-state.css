@@ -1,0 +1,37 @@
+/* Empty state (.empty-state): a pixel creature, a short heading, a line of text and a way out, for
+ * an empty list, a search with no result, a 404 or an error page. The creature is pixel art from
+ * sprites/, scaled by a whole factor (4x: 64 px for a 16 px sprite) with image-rendering: pixelated,
+ * its width and height set in the markup. */
+
+@layer components {
+  .empty-state {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: var(--space-16) var(--space-6);
+    text-align: center;
+  }
+
+  .empty-state__creature {
+    image-rendering: pixelated;
+  }
+
+  .empty-state__code {
+    color: var(--color-muted);
+    font-family: var(--text-pixel-33-font);
+    font-size: var(--text-pixel-33-size);
+    line-height: var(--text-pixel-33-leading);
+  }
+
+  .empty-state__title {
+    font-family: var(--text-headline-sm-font);
+    font-size: var(--text-headline-sm-size);
+    font-weight: var(--text-headline-sm-weight);
+    line-height: var(--text-headline-sm-leading);
+  }
+
+  .empty-state p {
+    max-inline-size: var(--measure);
+    color: var(--color-muted);
+  }
+}

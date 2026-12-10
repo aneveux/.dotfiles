@@ -1,0 +1,104 @@
+/* Button (.button, .button--secondary): classic, 8 px corners. The primary button is a solid fill of
+ * the primary colour with a soft glow of that colour under it; on hover it lifts 2 px, the glow
+ * grows, a band sweeps across it once and its icon tilts. The secondary button is an outline
+ * in the control border colour, filled with the inset tone on hover. Keyboard focus shows the ring.
+ * Under reduced motion nothing moves; the colours still change. */
+
+@layer components {
+  .button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    padding: calc(var(--space-3) - var(--border-thin)) calc(var(--space-6) - var(--border-thin));
+    overflow: hidden;
+    border: var(--border-thin) solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--text-label-md-font);
+    font-size: var(--text-label-md-size);
+    font-weight: var(--text-label-md-weight);
+    line-height: var(--text-label-md-leading);
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 var(--space-1) var(--space-6) color-mix(in srgb, var(--color-glow) 40%, transparent);
+  }
+
+  .button svg {
+    flex-shrink: 0;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+  }
+
+  /* The shine: a band parked off the start edge, swept across once per hover. It takes the text
+     colour, the label's opposite in both themes, so the label only gains contrast as it passes. */
+  .button::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -60%;
+    inline-size: 50%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-on-surface) 35%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .button:hover {
+    box-shadow: 0 var(--space-2) var(--space-8) color-mix(in srgb, var(--color-glow) 55%, transparent);
+  }
+
+  .button--secondary {
+    border-color: var(--color-border);
+    background-color: transparent;
+    color: var(--color-secondary);
+    box-shadow: none;
+  }
+
+  .button--secondary::after {
+    content: none;
+  }
+
+  .button--secondary:hover {
+    background-color: var(--color-surface-inset);
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .button {
+      transition:
+        translate var(--duration-base) var(--ease-spring),
+        box-shadow var(--duration-base) var(--ease-out),
+        background-color var(--duration-base) var(--ease-out);
+    }
+
+    .button:hover {
+      translate: 0 calc(-1 * var(--border-thick));
+    }
+
+    .button:hover::after {
+      animation: button-shine var(--duration-shine-hover) var(--ease-in-out);
+    }
+
+    .button svg {
+      transition: rotate var(--duration-base) var(--ease-spring);
+    }
+
+    .button:hover svg {
+      rotate: -8deg;
+    }
+  }
+
+  @keyframes button-shine {
+    to {
+      inset-inline-start: 110%;
+    }
+  }
+}

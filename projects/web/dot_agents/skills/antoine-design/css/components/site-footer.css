@@ -1,0 +1,34 @@
+/* Site footer (.site-footer): a band of the surface tone, in small text, links in the on-surface link
+ * colour, the site's pixel signature line in muted pixel labels. */
+
+@layer components {
+  .site-footer {
+    --link-color: var(--color-link-on-surface);
+    --surface-fill: var(--color-surface);
+    padding-block: var(--space-12);
+    border-block-start: var(--border-thin) solid var(--color-neutral);
+    background-color: var(--color-surface);
+    font-size: var(--text-body-sm-size);
+    line-height: var(--text-body-sm-leading);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .site-footer__links a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+
+  .site-footer__signature {
+    margin-block-start: var(--space-6);
+    color: var(--color-muted);
+    font-family: var(--text-pixel-11-font);
+    font-size: var(--text-pixel-11-size);
+    line-height: var(--text-pixel-11-leading);
+    text-transform: uppercase;
+  }
+}

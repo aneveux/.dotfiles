@@ -1,0 +1,90 @@
+/* Site header (.site-header): the site's name, the main navigation and the theme switch, on the page
+ * tone above a hairline. The name is set heavy (brand) with a gradient from brand-from to brand-to
+ * inside its letters, both checked as text on the page (the page tone lets Latte use mauve); on hover
+ * and keyboard focus it lifts 2 px and glows. Navigation links are pixel labels with link-draw: no underline at rest (they sit
+ * in a nav, where position says they are links), an underline drawn from the left on hover and on
+ * keyboard focus, drawn back on leave, under the focus outline, never instead of it. The current
+ * page keeps its underline drawn, so the state never rests on colour. */
+
+@layer components {
+  .site-header {
+    --link-color: var(--color-on-surface);
+    border-block-end: var(--border-thin) solid var(--color-neutral);
+    background-color: var(--color-bg);
+  }
+
+  .site-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+    padding-block: var(--space-4);
+  }
+
+  .site-header__name {
+    display: inline-block;
+    margin-inline-end: auto;
+    padding-block: var(--space-1);
+    background: linear-gradient(90deg, var(--color-brand-from), var(--color-brand-to));
+    background-clip: text;
+    color: transparent;
+    font-family: var(--text-brand-font);
+    font-size: var(--text-brand-size);
+    font-weight: var(--text-brand-weight);
+    letter-spacing: var(--text-brand-tracking);
+    line-height: var(--text-brand-leading);
+    text-decoration: none;
+  }
+
+  /* Without background-clip: text the name keeps the first colour, solid. */
+  @supports not (background-clip: text) {
+    .site-header__name {
+      color: var(--color-brand-from);
+    }
+  }
+
+  .site-header__name:where(:hover, :focus-visible) {
+    text-shadow: 0 var(--space-1) var(--space-4) color-mix(in srgb, var(--color-glow) 50%, transparent);
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .link-draw {
+    display: inline-block;
+    padding-block: var(--space-1);
+    background-image: linear-gradient(var(--color-primary), var(--color-primary));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0 var(--border-thick);
+    color: var(--link-color, var(--color-link));
+    font-family: var(--text-pixel-11-font);
+    font-size: var(--text-pixel-11-size);
+    line-height: var(--text-pixel-11-leading);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .link-draw:where(:hover, :focus-visible, [aria-current="page"]) {
+    background-size: 100% var(--border-thick);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .link-draw {
+      transition: background-size var(--duration-slow) var(--ease-out);
+    }
+
+    .site-header__name {
+      transition:
+        translate var(--duration-base) var(--ease-spring),
+        text-shadow var(--duration-base) var(--ease-out);
+    }
+
+    .site-header__name:where(:hover, :focus-visible) {
+      translate: 0 calc(-1 * var(--border-thick));
+    }
+  }
+}

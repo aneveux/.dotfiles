@@ -1,0 +1,38 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+# Tools and tasks of the antoine-design skill, the same pins as the new-site starter. Run a task from
+# anywhere with `mise -C <this directory> run <task>`. No site has this directory as an ancestor, so
+# none inherits these pins.
+
+[tools]
+python = "3.15.2"
+uv = "0.13.13"
+ruff = "0.17.6"
+biome = "2.6.10"
+
+[tasks.tokens]
+description = "Regenerate tokens.css and CONTRAST.md from the DESIGN.md front matter; fails on a broken rule"
+run = "uv run --no-python-downloads scripts/tokens.py"
+
+[tasks."tokens:check"]
+description = "Fail if a generated file is stale or a rule is broken, without writing anything"
+run = "uv run --no-python-downloads scripts/tokens.py --check"
+
+[tasks.fonts]
+description = "Download the pinned font releases, check their glyphs, subset them to WOFF2 and write css/fonts.css"
+run = "uv run --no-python-downloads scripts/fonts.py"
+
+[tasks.lint]
+description = "The checks a site runs on the files it copies (Biome), and ruff on the scripts"
+run = ["biome ci", "ruff check --no-cache scripts", "ruff format --no-cache --check scripts"]
+
+[tasks.previews]
+description = "Write preview/preview-dark.html (Mocha) from preview/preview.html (Latte)"
+run = "uv run --no-python-downloads scripts/previews.py"
+
+[tasks."previews:check"]
+description = "Fail if preview/preview-dark.html is stale"
+run = "uv run --no-python-downloads scripts/previews.py --check"
+
+[tasks.sync]
+description = "Install or update the system in a site: mise -C <this directory> run sync -- /absolute/path/to/site"
+run = "uv run --no-python-downloads scripts/sync.py"

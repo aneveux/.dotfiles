@@ -1,0 +1,95 @@
+/* Theme switch (.theme-switch): an icon button with role="switch" and a static aria-label, checked
+ * while the night theme (Mocha) shows. It ships hidden and js/theme-switch.js reveals it: without
+ * script the page follows the system. The icon names the other theme: the sun by night, the moon by
+ * day, so its shape, not its colour, tells the state. Line icons on a 24 grid, a 2 px stroke with
+ * square caps, in currentColor. On a switch the icon spins once with a pop (.theme-switch--spin),
+ * and on hover it grows. */
+
+@layer components {
+  .theme-switch {
+    display: inline-grid;
+    place-items: center;
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    padding: var(--space-2);
+    margin: calc(-1 * var(--space-2));
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-on-surface);
+    cursor: pointer;
+  }
+
+  /* display above would show the button before the script removes hidden. */
+  .theme-switch[hidden] {
+    display: none;
+  }
+
+  .theme-switch:hover {
+    color: var(--color-primary);
+  }
+
+  .theme-switch__icon {
+    display: block;
+    inline-size: var(--space-6);
+    block-size: var(--space-6);
+  }
+
+  .theme-switch__icon svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .theme-switch__sun,
+  .theme-switch[aria-checked="true"] .theme-switch__moon {
+    display: none;
+  }
+
+  .theme-switch[aria-checked="true"] .theme-switch__sun {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-switch__icon {
+      transition: scale var(--duration-base) var(--ease-spring);
+    }
+
+    .theme-switch:hover .theme-switch__icon {
+      scale: 1.15;
+    }
+
+    .theme-switch--spin .theme-switch__icon {
+      animation: theme-switch-spin var(--duration-spin) var(--ease-spring);
+    }
+  }
+
+  @keyframes theme-switch-spin {
+    40% {
+      rotate: 180deg;
+      scale: 1.35;
+    }
+
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* The circular reveal (js/theme-switch.js): the script grows a clip-path circle on the new
+     snapshot, so the browser's cross-fade and its blending are off. The attribute scopes this to the
+     theme switch, leaving any other view transition of the site alone. */
+  :root[data-theme-reveal]::view-transition-old(root),
+  :root[data-theme-reveal]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  /* The script never starts the reveal under reduced motion; this keeps a transition started anyway
+     from moving. */
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-theme-reveal]::view-transition-group(*),
+    :root[data-theme-reveal]::view-transition-old(*),
+    :root[data-theme-reveal]::view-transition-new(*) {
+      animation-name: none;
+    }
+  }
+}
