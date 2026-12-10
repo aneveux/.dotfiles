@@ -169,6 +169,9 @@ for dir in "$layer"/*/; do
 		row "$name" "${pin:-none}" "${version:-none}" "current"
 	fi
 done
+starter_pin=$(grep -oE '^hugo = "[0-9.]+"' "$skills/new-site/template/mise.toml" 2>/dev/null | grep -oE '[0-9.]+' || true)
+judge "$starter_pin" "$hugo_latest" "$(same_value "$starter_pin" "$hugo_latest")"
+row "new-site starter" "${starter_pin:-none}" "$contract" "$status"
 
 echo
 harvested=$(grep -oE '^Harvested up to: [0-9]{4}-[0-9]{2}-[0-9]{2}' "$layer/LEARNINGS.md" | grep -oE '[0-9-]{10}' || true)

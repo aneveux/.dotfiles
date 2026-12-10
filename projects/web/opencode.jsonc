@@ -9,7 +9,7 @@
         "command": [
           "npx",
           "-y",
-          "chrome-devtools-mcp@1.15.0",
+          "chrome-devtools-mcp@1.16.0",
           "--headless",
           "--isolated",
           "--no-usage-statistics",

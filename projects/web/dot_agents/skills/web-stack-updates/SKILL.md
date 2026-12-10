@@ -17,9 +17,10 @@ never the live files. Antoine reviews `chezmoi diff` and runs `chezmoi apply`.
 ```
 
 It prints one row per component (in use, latest, `current`, `behind` or `unknown`), one row per site
-(Hugo pin, contract version), the project learnings newer than the last harvest, and the count of
-what is behind. It changes nothing. `unknown` means a source didn't answer: rerun, or check `gh auth
-status`. `WEB_LAYER=<dir>` points it at another tree (a rendering of the chezmoi source, say).
+(Hugo pin, contract version) and one for the `new-site` starter's Hugo pin, the project learnings
+newer than the last harvest, and the count of what is behind. It changes nothing. `unknown` means a
+source didn't answer: rerun, or check `gh auth status`. `WEB_LAYER=<dir>` points it at another tree
+(a rendering of the chezmoi source, say).
 
 ## 2. Read what changed
 
@@ -46,9 +47,13 @@ Look at every change before taking it: a vendored skill is instructions an agent
   `~/.local/share/chezmoi/projects/web/opencode.jsonc` before applying.
 - Hugo: the `hugo` skill names the version it was checked against and keeps its own upgrade
   reference. Update them from the release notes, checking each new claim against the binary or the
-  docs, never from memory. A site's pin is that site's change: bump it in its `mise.toml`
-  (`mise upgrade --bump hugo`), run `mise run check`, fix the deprecations, record it in its
-  `docs/LEARNINGS.md` when something broke.
+  docs, never from memory. The starter's pin (`new-site/template/mise.toml`) moves with the skill:
+  scaffold a site from a rendering of the source and run `mise run check` in it. A site's pin is
+  that site's change: bump it in its `mise.toml` (`mise upgrade --bump hugo`), run
+  `mise run check`, fix the deprecations, and diff the production build of both pins
+  (`mise exec hugo@<old> -- hugo build --minify --environment production --destination
+  /tmp/opencode/old`, the same with the new pin into `new`, then `diff -rq`): identical output
+  needs no visual check. Record it in the site's `docs/LEARNINGS.md` when something broke.
 - Tools pinned in a site (`--projects`): the same, one site at a time, `mise run check` after
   each bump.
 - A site behind the contract, or without one: the `new-site` skill's adopt flow

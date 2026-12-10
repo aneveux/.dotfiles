@@ -10,7 +10,7 @@ they are) to spot what changed upstream.
 | `modern-web-guidance` | github.com/GoogleChrome/modern-web-guidance, `skills/modern-web-guidance/SKILL.md` | commit `583b65a` (skill version `2026_12_03-43a3eefc`); the CLI runs `@latest` | Apache-2.0 |
 | `frontend-design` | github.com/anthropics/skills, `skills/frontend-design` | commit `41bbe19` | Apache-2.0 |
 | `web-quality-audit`, `accessibility`, `best-practices`, `core-web-vitals`, `performance`, `seo` | github.com/addyosmani/web-quality-skills, `skills/` | commit `afa8da9` | MIT |
-| `chrome-devtools`, `a11y-debugging`, `debug-optimize-lcp`, `chrome-devtools-troubleshooting` (upstream `troubleshooting`, renamed to avoid a generic ID) | npm `chrome-devtools-mcp`, `skills/` | 1.15.0, the version the MCP server is pinned to | Apache-2.0 |
+| `chrome-devtools`, `a11y-debugging`, `debug-optimize-lcp`, `chrome-devtools-troubleshooting` (upstream `troubleshooting`, renamed to avoid a generic ID) | npm `chrome-devtools-mcp`, `skills/` | 1.16.0, the version the MCP server is pinned to | Apache-2.0 |
 
 `hugo`, `new-site`, `static-hosting` and `web-stack-updates` are ours. The npm package also ships
 `chrome-devtools-cli`, `cookie-debugging`, `inspect-in-devtools` and `memory-leak-debugging`, not

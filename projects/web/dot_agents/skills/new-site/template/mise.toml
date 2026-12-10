@@ -3,7 +3,7 @@
 # bureau. Bump them with `mise outdated` then `mise upgrade --bump`.
 
 [tools]
-hugo = "0.171.0"
+hugo = "0.172.0"
 python = "3.15.2"
 uv = "0.13.13"
 ruff = "0.17.6"
