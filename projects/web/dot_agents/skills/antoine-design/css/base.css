@@ -14,9 +14,10 @@
   }
 
   html {
-    /* The surface an element sits on, for the parts that must match it. A surface component sets it
-       again. */
+    /* The surface an element sits on, for the parts that must match it, and the link colour checked
+       on it. A surface component sets both again. */
     --surface-fill: var(--color-bg);
+    --link-color: var(--color-link);
     background-color: var(--color-bg);
     color: var(--color-on-surface);
     font-family: var(--text-body-md-font);

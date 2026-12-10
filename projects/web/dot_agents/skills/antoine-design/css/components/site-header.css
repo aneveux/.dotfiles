@@ -1,10 +1,11 @@
 /* Site header (.site-header): the site's name, the main navigation and the theme switch, on the page
  * tone above a hairline. The name is set heavy (brand) with a gradient from brand-from to brand-to
- * inside its letters, both checked as text on the page (the page tone lets Latte use mauve); on hover
- * and keyboard focus it lifts 2 px and glows. Navigation links are pixel labels with link-draw: no underline at rest (they sit
- * in a nav, where position says they are links), an underline drawn from the left on hover and on
- * keyboard focus, drawn back on leave, under the focus outline, never instead of it. The current
- * page keeps its underline drawn, so the state never rests on colour. */
+ * inside the letters of its inner span (.site-header__name-text), both checked as text on the page
+ * (the page tone lets Latte use mauve); on hover and keyboard focus it lifts 2 px and glows.
+ * Navigation links are pixel labels with link-draw: no underline at rest (they sit in a nav, where
+ * position says they are links), an underline drawn from the left on hover and on keyboard focus,
+ * drawn back on leave, under the focus outline, never instead of it. The current page keeps its
+ * underline drawn, so the state never rests on colour. */
 
 @layer components {
   .site-header {
@@ -25,9 +26,7 @@
     display: inline-block;
     margin-inline-end: auto;
     padding-block: var(--space-1);
-    background: linear-gradient(90deg, var(--color-brand-from), var(--color-brand-to));
-    background-clip: text;
-    color: transparent;
+    color: var(--color-brand-from);
     font-family: var(--text-brand-font);
     font-size: var(--text-brand-size);
     font-weight: var(--text-brand-weight);
@@ -36,15 +35,22 @@
     text-decoration: none;
   }
 
-  /* Without background-clip: text the name keeps the first colour, solid. */
-  @supports not (background-clip: text) {
-    .site-header__name {
-      color: var(--color-brand-from);
+  /* The gradient lives on the inner span, so the glow can be a drop shadow of its letters: a text
+     shadow would paint over a background clipped to the text, and a filter on the link would shadow
+     its focus ring as well. Without background-clip: text, or without the span, the name keeps the
+     first colour, solid. */
+  @supports (background-clip: text) {
+    .site-header__name-text {
+      background: linear-gradient(90deg, var(--color-brand-from), var(--color-brand-to));
+      background-clip: text;
+      color: transparent;
     }
   }
 
-  .site-header__name:where(:hover, :focus-visible) {
-    text-shadow: 0 var(--space-1) var(--space-4) color-mix(in srgb, var(--color-glow) 50%, transparent);
+  .site-header__name:where(:hover, :focus-visible) .site-header__name-text {
+    filter: drop-shadow(
+      0 var(--space-1) var(--space-2) color-mix(in srgb, var(--color-glow) 50%, transparent)
+    );
   }
 
   .site-nav__list {
@@ -78,9 +84,11 @@
     }
 
     .site-header__name {
-      transition:
-        translate var(--duration-base) var(--ease-spring),
-        text-shadow var(--duration-base) var(--ease-out);
+      transition: translate var(--duration-base) var(--ease-spring);
+    }
+
+    .site-header__name-text {
+      transition: filter var(--duration-base) var(--ease-out);
     }
 
     .site-header__name:where(:hover, :focus-visible) {

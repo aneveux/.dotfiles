@@ -1,7 +1,10 @@
 // The live Game of Life divider (.life-divider--live): once it comes into view, its pattern runs a
 // few generations, one per --tick, for 5 s at most, then settles on the last one. It reads its seed
-// from the static mask in css/components/life.css (unit squares, "M<x> <y>h1v1h-1z"), repeated
-// across its width, and draws each generation as a new mask. Under reduced motion it stays static.
+// from the static mask in css/components/life.css (unit squares, "M<x> <y>h1v1h-1z"), as many whole
+// copies as cover its width, and draws each generation as a new mask tile, repeated across the
+// width as the static one is, so a divider that widens later stays filled. The band is a bounded
+// universe: cells outside it are dead, so Conway's rules hold on its three rows. Under reduced
+// motion it stays static.
 const MAX_RUN_MS = 5000;
 const SQUARE = /M(\d+) (\d+)h1v1h-1z/g;
 
@@ -30,9 +33,10 @@ function step(grid, cols, rows) {
       let neighbours = 0;
       for (let dy = -1; dy <= 1; dy += 1) {
         for (let dx = -1; dx <= 1; dx += 1) {
-          const nx = (x + dx + cols) % cols;
-          const ny = (y + dy + rows) % rows;
-          if ((dx || dy) && grid[ny * cols + nx]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          const inside = nx >= 0 && nx < cols && ny >= 0 && ny < rows;
+          if ((dx || dy) && inside && grid[ny * cols + nx]) {
             neighbours += 1;
           }
         }
@@ -66,18 +70,15 @@ function run(divider) {
     return;
   }
   const rows = pattern.height;
-  const cols = Math.max(pattern.width, Math.floor(divider.clientWidth / cell));
+  const copies = Math.max(1, Math.ceil(divider.clientWidth / (pattern.width * cell)));
+  const cols = copies * pattern.width;
   let grid = new Uint8Array(cols * rows);
   for (let offset = 0; offset < cols; offset += pattern.width) {
     for (const [x, y] of pattern.cells) {
-      if (offset + x < cols) {
-        grid[y * cols + offset + x] = 1;
-      }
+      grid[y * cols + offset + x] = 1;
     }
   }
-  divider.style.maskRepeat = "no-repeat";
   divider.style.maskSize = `${cols * cell}px 100%`;
-  divider.style.maskPosition = "0 0";
   const generations = Math.floor(MAX_RUN_MS / tick);
   let done = 0;
   const timer = window.setInterval(() => {

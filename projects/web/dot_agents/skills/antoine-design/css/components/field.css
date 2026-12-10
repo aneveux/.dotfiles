@@ -1,7 +1,9 @@
 /* Field (.field): a label above a text input, an optional hint, and an error message. The input sits
  * on the inset tone with a 1 px border in the control border colour (3:1 on every surface), square
- * corners, the 2 px focus ring. An invalid field (after the user leaves it, :user-invalid, or with
- * aria-invalid="true") shows its message with an icon, in the text colour, beside a red bar. */
+ * corners, the 2 px focus ring; a placeholder takes the muted colour, checked on the inset tone. An
+ * invalid field (after the user leaves it, :user-invalid, or with aria-invalid="true" from the
+ * server) shows its message with an icon, in the text colour, beside a red bar. js/field.js keeps
+ * aria-invalid and aria-describedby in step with that state. */
 
 @layer components {
   .field {
@@ -33,6 +35,12 @@
     background-color: var(--color-surface-inset);
     color: var(--color-on-surface);
     font-size: max(1rem, 1em);
+  }
+
+  /* Firefox dims placeholders with opacity: the colour alone sets their contrast. */
+  .field__input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
   }
 
   .field__error {

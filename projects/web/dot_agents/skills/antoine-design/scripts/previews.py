@@ -25,7 +25,7 @@ REPLACEMENTS = (
     ('<html lang="en" data-theme="latte">', '<html lang="en" data-theme="mocha">'),
     ('<meta name="color-scheme" content="light">', '<meta name="color-scheme" content="dark">'),
     ("<title>antoine-design: catalog, Latte</title>", "<title>antoine-design: catalog, Mocha</title>"),
-    ("version 0.3.0, Latte (day)", "version 0.3.0, Mocha (night)"),
+    ("version 0.4.0, Latte (day)", "version 0.4.0, Mocha (night)"),
     ("sites, in Catppuccin Latte.", "sites, in Catppuccin Mocha."),
     (
         '<a href="/preview/preview-dark.html">The same page in Mocha</a>\n        shows the night theme.',

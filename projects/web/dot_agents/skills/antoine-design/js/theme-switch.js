@@ -9,15 +9,25 @@
 //
 // Where same-document view transitions exist, the new theme grows from the switch as a circle over
 // the old one, and the switch's icon spins (css/components/theme-switch.css). Without view
-// transitions, or under reduced motion, the theme changes at once.
+// transitions, or under reduced motion, the theme changes at once. A click during a reveal ends that
+// one before the next starts.
+//
+// The theme-color metas follow the system through their media queries; while a theme is pinned,
+// they all take its page tone, so the browser's bar matches the page.
 const STORAGE_KEY = "antoine-design:theme";
 const SCHEMES = { latte: "light", mocha: "dark" };
 const REVEAL_ATTRIBUTE = "data-theme-reveal";
 const root = document.documentElement;
 const colorScheme = document.querySelector('meta[name="color-scheme"]');
+const themeColors = [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) => ({
+  meta,
+  content: meta.content,
+}));
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const switches = document.querySelectorAll(".theme-switch");
+// The reveal under way: its transition, its clip animation once it runs, and the theme it shows.
+let current = null;
 
 function isTheme(value) {
   return Object.hasOwn(SCHEMES, value);
@@ -38,6 +48,13 @@ function syncSwitches() {
   }
 }
 
+function paintThemeColor(theme) {
+  const pinned = theme ? getComputedStyle(root).backgroundColor : null;
+  for (const { meta, content } of themeColors) {
+    meta.content = pinned ?? content;
+  }
+}
+
 function pin(theme) {
   if (theme) {
     root.dataset.theme = theme;
@@ -48,6 +65,7 @@ function pin(theme) {
     colorScheme.content = theme ? SCHEMES[theme] : "light dark";
   }
   syncSwitches();
+  paintThemeColor(theme);
 }
 
 function store(theme) {
@@ -84,25 +102,45 @@ function reveal(origin) {
   );
 }
 
-function switchTheme(update, origin) {
+function switchTheme(update, origin, theme) {
   if (typeof document.startViewTransition !== "function" || reducedMotion.matches) {
     update();
     return;
   }
+  // Two reveals at once froze Chrome's renderer: stop the clip animation and skip the running
+  // transition before starting the next one.
+  if (current) {
+    current.animation?.cancel();
+    current.transition.skipTransition();
+  }
   root.setAttribute(REVEAL_ATTRIBUTE, "");
   const transition = document.startViewTransition(update);
-  transition.ready.then(() => reveal(origin)).catch(() => {});
-  transition.finished.finally(() => root.removeAttribute(REVEAL_ATTRIBUTE));
+  const state = { transition, animation: null, theme };
+  current = state;
+  transition.ready
+    .then(() => {
+      state.animation = reveal(origin);
+    })
+    .catch(() => {});
+  transition.finished.finally(() => {
+    // A skipped reveal finishes while the next one runs: only the last one cleans up.
+    if (current === state) {
+      root.removeAttribute(REVEAL_ATTRIBUTE);
+      current = null;
+    }
+  });
 }
 
 function toggle(event) {
-  const target = renderedTheme() === "mocha" ? "latte" : "mocha";
+  // During a reveal the page may not show its new theme yet: the reveal's theme is the one to leave.
+  const shown = current ? current.theme : renderedTheme();
+  const target = shown === "mocha" ? "latte" : "mocha";
   const override = target === systemTheme() ? null : target;
   const control = event.currentTarget;
   const box = control.getBoundingClientRect();
   control.classList.add("theme-switch--spin");
   store(override);
-  switchTheme(() => pin(override), { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+  switchTheme(() => pin(override), { x: box.left + box.width / 2, y: box.top + box.height / 2 }, target);
 }
 
 darkQuery.addEventListener("change", syncSwitches);
@@ -119,3 +157,6 @@ for (const control of switches) {
   control.hidden = false;
 }
 syncSwitches();
+if (isTheme(root.dataset.theme)) {
+  paintThemeColor(root.dataset.theme);
+}

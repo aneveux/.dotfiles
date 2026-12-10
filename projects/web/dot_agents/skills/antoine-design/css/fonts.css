@@ -70,6 +70,17 @@
 }
 
 @font-face {
+  font-family: "Geist Fallback";
+  font-weight: 800;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  size-adjust: 106.85%;
+  ascent-override: 94.06%;
+  descent-override: 27.61%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
   font-family: "Geist Mono Fallback";
   font-weight: 400;
   src: local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono"), local("LiberationMono");

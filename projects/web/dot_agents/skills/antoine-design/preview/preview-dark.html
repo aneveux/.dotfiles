@@ -32,6 +32,7 @@
   <script type="module" src="/js/theme-switch.js"></script>
   <script type="module" src="/js/backdrop.js"></script>
   <script type="module" src="/js/life-divider.js"></script>
+  <script type="module" src="/js/field.js"></script>
   <script type="module" src="/preview/catalog.js"></script>
 </head>
 <body>
@@ -39,7 +40,7 @@
 
   <header class="site-header">
     <div class="container site-header__bar">
-      <a class="site-header__name" href="#main">antoine-design</a>
+      <a class="site-header__name" href="#main"><span class="site-header__name-text">antoine-design</span></a>
       <nav class="site-nav" aria-label="Main">
         <ul class="site-nav__list">
           <li><a class="link-draw" href="#tokens" aria-current="page">Tokens</a></li>
@@ -59,7 +60,7 @@
 
   <main id="main" tabindex="-1">
     <section class="container section">
-      <p class="catalog__kicker">Design system, version 0.3.0, Mocha (night)</p>
+      <p class="catalog__kicker">Design system, version 0.4.0, Mocha (night)</p>
       <h1 class="title-glow">A sharp base, with pixels where they earn it</h1>
       <p class="catalog__lead measure">
         The catalog of antoine-design: every token and component of Antoine Neveux's personal
@@ -168,11 +169,11 @@
 
       <h3>Badges and tags</h3>
       <div class="cluster">
-        <span class="badge"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h1v2h-1zM0 2h5v1h-5zM2 3h1v2h-1zM5 4h1v1h-1zM4 5h3v1h-3zM5 6h1v1h-1z"/></svg>New</span>
-        <span class="badge badge--info"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v2h-2zM2 3h3v1h-3zM3 4h2v3h-2zM2 7h4v1h-4z"/></svg>Draft</span>
-        <span class="badge badge--success"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h1v1h-1zM6 2h2v1h-2zM0 3h1v1h-1zM5 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2z"/></svg>Shipped</span>
-        <span class="badge badge--warning"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v5h-2zM3 6h2v2h-2z"/></svg>Stale</span>
-        <span class="badge badge--error"><svg viewBox="0 0 8 8" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM6 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h4v1h-4zM3 3h2v1h-2zM2 4h4v1h-4zM1 5h2v1h-2zM5 5h2v1h-2zM0 6h2v1h-2zM6 6h2v1h-2z"/></svg>Broken</span>
+        <span class="badge"><svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h1v2h-1zM0 2h5v1h-5zM2 3h1v2h-1zM5 4h1v1h-1zM4 5h3v1h-3zM5 6h1v1h-1z"/></svg>New</span>
+        <span class="badge badge--info"><svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v2h-2zM2 3h3v1h-3zM3 4h2v3h-2zM2 7h4v1h-4z"/></svg>Draft</span>
+        <span class="badge badge--success"><svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h1v1h-1zM6 2h2v1h-2zM0 3h1v1h-1zM5 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2z"/></svg>Shipped</span>
+        <span class="badge badge--warning"><svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v5h-2zM3 6h2v2h-2z"/></svg>Stale</span>
+        <span class="badge badge--error"><svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM6 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h4v1h-4zM3 3h2v1h-2zM2 4h4v1h-4zM1 5h2v1h-2zM5 5h2v1h-2zM0 6h2v1h-2zM6 6h2v1h-2z"/></svg>Broken</span>
         <span class="tag">#jvm</span>
         <span class="tag">#linux</span>
         <span class="tag">#cellular-automata</span>
@@ -208,7 +209,7 @@
       <figure class="terminal">
         <figcaption class="terminal__caption">Terminal</figcaption>
         <pre tabindex="0"><code><span class="terminal__prompt">~/projects/web $</span> mise -C .agents/skills/antoine-design run tokens
-<span class="terminal__output">44 pairs and 13 type styles, all passing</span>
+<span class="terminal__output">every pair passes, in both themes and on glass</span>
 <span class="terminal__prompt">~/projects/web $</span> <span class="terminal__cursor"></span></code></pre>
       </figure>
 
@@ -265,15 +266,16 @@
         <div class="field">
           <label class="field__label" for="seed">Seed</label>
           <span class="field__hint" id="seed-hint">A pattern name, like glider or pulsar.</span>
-          <input class="field__input" id="seed" name="seed" type="text" aria-describedby="seed-hint" autocomplete="off" spellcheck="false">
+          <input class="field__input" id="seed" name="seed" type="text" placeholder="glider" aria-describedby="seed-hint" autocomplete="off" spellcheck="false">
         </div>
         <div class="field">
           <label class="field__label" for="tick">Tick</label>
           <span class="field__hint" id="tick-hint">Milliseconds per generation, 300 to 500.</span>
-          <input class="field__input" id="tick" name="tick" type="text" inputmode="numeric" value="40" aria-invalid="true" aria-describedby="tick-hint tick-error">
+          <input class="field__input" id="tick" name="tick" type="text" inputmode="numeric" pattern="3[0-9]{2}|4[0-9]{2}|500" value="40" aria-invalid="true" aria-describedby="tick-hint tick-error" data-error="tick-error">
           <p class="field__error" id="tick-error"><svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM6 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h4v1h-4zM3 3h2v1h-2zM2 4h4v1h-4zM1 5h2v1h-2zM5 5h2v1h-2zM0 6h2v1h-2zM6 6h2v1h-2z"/></svg>Enter a tick between 300 and 500.</p>
         </div>
       </div>
+      <p class="catalog__note measure">Tick is rendered invalid, as a server would after a failed submit: a value from 300 to 500 clears its error.</p>
 
       <h3>Theme switch</h3>
       <p class="measure">In the header: the sun by night, the moon by day. The new theme grows from it as a circle.</p>
@@ -291,7 +293,7 @@
       <h3>Glider loader</h3>
       <div class="cluster">
         <button type="button" class="button button--secondary" id="simulate-load" aria-pressed="false">Simulate load</button>
-        <span class="glider-loader" role="status" id="loader" hidden><span class="glider-loader__glider" aria-hidden="true"></span>Loading</span>
+        <span class="glider-loader" role="status" id="loader"><span class="glider-loader__glider" aria-hidden="true" hidden></span><span class="glider-loader__label"></span></span>
       </div>
 
       <h3>Live backgrounds</h3>
@@ -370,7 +372,7 @@
         <li><a href="/preview/spike.html">Theme switch spike</a></li>
         <li><a href="#main">Back to the top</a></li>
       </ul>
-      <p class="site-footer__signature">antoine-design 0.3.0 · catppuccin · geist · departure mono</p>
+      <p class="site-footer__signature">antoine-design 0.4.0 · catppuccin · geist · departure mono</p>
     </div>
   </footer>
 </body>

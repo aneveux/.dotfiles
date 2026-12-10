@@ -5,7 +5,7 @@ description: >-
   Antoine Neveux's design system for his personal sites: a sharp, modern base in pure Catppuccin,
   Mocha by night and Latte by day, with pixel, Linux and cute accents, and Conway's Game of Life as
   the ambient motif.
-designVersion: 0.3.0
+designVersion: 0.4.0
 colors:
   # Mocha, the default (night) theme. Each latte- token below holds the same role in Latte.
   bg: "#1e1e2e"
@@ -179,17 +179,25 @@ strokes:
 layers:
   z-skip-link: 20
   z-backdrop-control: 2
-# Smooth, quick easing for the structure. The pixel accents step instead of easing (step-end).
+# Glass over a live background: a panel at this share of its tone, the background blurred behind.
+# contrast.glass checks the text on it.
+effects:
+  glass-opacity: 80%
+# Smooth, quick easing for the structure. The pixel accents step instead of easing (ease-step).
 motion:
   duration-fast: 120ms
   duration-base: 200ms
   duration-slow: 400ms
   tick: 400ms
   ease-out: cubic-bezier(0.16, 1, 0.3, 1)
+  ease-step: step-end
   # The shine: a light band that sweeps through letters or a button, three times on load for the
-  # main title, once per hover for the primary button and the site's name.
+  # main title after a short delay, once per hover for the primary button.
   duration-shine: 1500ms
+  delay-shine: 300ms
   duration-shine-hover: 800ms
+  # The terminal cursor: one blink per period, five periods, the 5 s an accent may run.
+  duration-blink: 1000ms
   # The theme switch: the new theme grows as a circle from the switch, and the switch's icon spins.
   duration-reveal: 700ms
   ease-in-out: cubic-bezier(0.65, 0, 0.35, 1)
@@ -278,6 +286,7 @@ components:
     typography: "{typography.headline-xl}"
   theme-switch:
     textColor: "{colors.on-surface}"
+    rounded: "{rounded.sm}"
     size: 40px
   site-footer:
     backgroundColor: "{colors.surface}"
@@ -321,6 +330,20 @@ contrast:
     motif-3: motif accent (cells, stars, pixel clusters, illustrations)
     motif-4: motif accent (cells, stars, pixel clusters, illustrations)
     motif-5: motif accent (cells, stars, pixel clusters, illustrations)
+  # Glass (## Elevation & Depth): the roles allowed on a glass panel, each checked against every
+  # panel tone of a background at glass-opacity over every colour that background draws, unblurred:
+  # a single cell or star at full strength, the case the blur only softens. Muted text and links
+  # take on-surface and link-on-surface there.
+  glass:
+    text: [on-surface, link-on-surface]
+    ui: [focus, primary]
+    backdrops:
+      life:
+        panels: [bg, surface]
+        draws: [bg, motif-dim]
+      space:
+        panels: [surface-inset, surface]
+        draws: [surface-inset, motif-dim, motif-bright, motif-1, motif-2, motif-3, motif-4]
 # The two Catppuccin flavours the system uses, from catppuccin/palette v1.8.0 (commit 07d02aa,
 # palette.json and the npm CSS build, which agree), MIT licence. Every colour above is one of these.
 palette:
@@ -455,7 +478,8 @@ Links are always underlined, so they never rely on colour. On `bg`, a link is ma
 On `surface` and `surface-inset`, where Latte mauve misses 4.5:1, it takes `link-on-surface`: the
 text colour in Latte, mauve in Mocha; on hover and focus its underline turns mauve and thicker. A
 surface component sets `--link-color` for its links, and `--surface-fill` for parts that must match
-it.
+it; `mise run tokens` fails on a rule that sets `--surface-fill` without a `--link-color` checked on
+that surface.
 
 Status (info, success, warning, error) is an icon and a label in `on-surface`, in both themes. The
 status colour is only a bar or fill that adds nothing essential. Red is for errors only.
@@ -526,10 +550,14 @@ depth or elevation: a card that links lifts 4 px and its hairline turns `primary
 
 Blur is allowed for light, never for depth, in three places: the soft glow under the main title's
 letters and under the primary button (a coloured glow, `glow` made transparent), and glass over a
-live background. Glass is a panel or a card at 75 % of its tone with the background blurred behind
-(`backdrop-filter`, Baseline newly available, so behind `@supports`, solid elsewhere), a faint
-hairline of the text colour; 75 % keeps the text above 4.5:1 whatever cell or star lies behind. On a
-plain page, panels and cards stay solid, so the colours stay pure.
+live background. Glass is a panel or a card at `glass-opacity`, 80 %, of its tone with the
+background blurred behind (`backdrop-filter`, Baseline newly available, so behind `@supports`,
+solid elsewhere), a faint hairline of the text colour. On glass, muted text takes `on-surface` and
+links take `link-on-surface`; those two, the focus ring and a primary fill are all glass allows.
+`contrast.glass` checks each of them against every panel tone at 80 % over every colour its
+background draws, unblurred, in both themes: the lowest, Latte text over a mauve galaxy cell, is
+4.61:1. An outlined control (a secondary button, a tag, an input) stays off glass: its border loses
+3:1 over a bright star. On a plain page, panels and cards stay solid, so the colours stay pure.
 
 ## Shapes
 
@@ -548,17 +576,22 @@ catalog shows every one in both themes.
   with `tabindex="-1"`.
 - Site header (`.site-header`): the site's name, the main navigation and the theme switch, on `bg`
   above a `neutral` hairline. The name is set in `brand` (Geist 800) with a gradient from
-  `brand-from` to `brand-to` inside its letters; on hover and keyboard focus it lifts 2 px and
-  glows. The header sits on `bg` so that Latte's mauve may draw text there. Navigation links are
-  `.link-draw` pixel labels: no underline at rest (they sit in a nav, where their place says they
-  are links), an underline drawn from the left on hover and keyboard focus, drawn back on leave,
-  under the focus outline and never instead of it. The current page (`aria-current="page"`) keeps
-  its underline.
-- Main title (`.title-glow` on the `h1`): no halo. The letters glow softly in `glow`, and a band of
-  `primary` sweeps through them three times on load (`duration-shine`, 1.5 s each, 4.8 s with its
-  delay, inside the 5 s rule), then the title rests in `on-surface`. The band passes on `bg` in both
-  themes, so the title keeps its contrast at every moment.
-- Links: underlined, mauve on `bg`, `link-on-surface` on panels (## Colors).
+  `brand-from` to `brand-to` inside the letters of its inner span (`.site-header__name-text`); on
+  hover and keyboard focus it lifts 2 px and glows, a drop shadow of its letters, so the gradient
+  stays pure and the focus ring stays crisp. The header sits on `bg` so that Latte's mauve may draw
+  text there. Navigation links are `.link-draw` pixel labels: no underline at rest (they sit in a
+  nav, where their place says they are links), an underline drawn from the left on hover and
+  keyboard focus, drawn back on leave, under the focus outline and never instead of it. The current
+  page (`aria-current="page"`) keeps its underline.
+- Main title (`.title-glow` on the `h1`): no halo. The letters glow softly in `glow`, a drop shadow
+  of the letters (a text shadow would paint over their clipped fill), and a band of `primary` sweeps
+  through them three times on load (`duration-shine`, 1.5 s each, after `delay-shine`, 4.8 s in all,
+  inside the 5 s rule), then the title rests in `on-surface`. The band passes on `bg` in both themes,
+  so the title keeps its contrast at every moment. Under reduced motion the title is solid
+  `on-surface` with the glow as a text shadow.
+- Links: underlined, mauve on `bg`, `link-on-surface` on panels (## Colors). Inline code inside a
+  link keeps the link's underline and takes `link-on-surface`, the link colour checked on its inset
+  tone.
 - Buttons (`.button`, `.button--secondary`): classic, `rounded.sm`, labels in `label-md`, an
   optional icon first. Primary is a solid `primary` fill with an `on-primary` label and a soft glow
   of `glow` under it; on hover it lifts 2 px, the glow grows, a band sweeps across it once
@@ -567,11 +600,13 @@ catalog shows every one in both themes.
   with a `secondary` label, filled with `surface-inset` on hover. Keyboard focus shows the ring. Use
   one primary action per view.
 - Icon button (`.icon-button`): an icon alone, 32 px, `rounded.sm`, no border, a `neutral` fill on
-  hover; its name in `aria-label` or a visually hidden span.
+  hover; its name in `aria-label` or a visually hidden span. It is transparent at rest unless its
+  context sets a solid fill (`--icon-button-fill`), as the background pause toggle does.
 - Badges and tags (`.badge`, with `--info`, `--success`, `--warning`, `--error`; `.tag`): a badge is
-  square, an icon and a `pixel-11` label in `on-surface` on `surface-inset`, with a 4 px line of its
-  colour on the start side; a plain badge ("New") takes the `primary` line and the sparkles icon. A
-  tag is a square outlined label for a topic. None is interactive.
+  square, an 8 px pixel icon (its pixels at 1x, the size of the label's) and a `pixel-11` label in
+  `on-surface` on `surface-inset`, with a 4 px line of its colour on the start side; a plain badge
+  ("New") takes the `primary` line and the sparkles icon. A tag is a square outlined label for a
+  topic. None is interactive.
 - Cards (`.card`, `.card--highlight`): a `surface` panel, `rounded.md`, with a `neutral` hairline,
   glass over a live background. A card that links (`a.card`, or `.card--link` around its own link)
   lifts 4 px on hover and focus and its hairline turns `primary`. A highlighted card takes a
@@ -584,8 +619,14 @@ catalog shows every one in both themes.
 - Table (`.table` in `.table-scroll`): hairline rows, a `surface` header row in pixel labels, numbers
   in tabular figures, aligned end; the wrapper scrolls and is a labelled region.
 - Text input (`.field`): label above, hint, input on `surface-inset` with a 1 px `border`, square, at
-  least 40 px high and 16 px text. An invalid field (`:user-invalid` or `aria-invalid="true"`) shows
-  its message with an icon beside a red bar, linked by `aria-describedby`.
+  least 40 px high and 16 px text, a placeholder in `muted`. An invalid field (`:user-invalid`, or
+  `aria-invalid="true"` from the server) shows its message with an icon beside a red bar. The
+  message's id goes in the input's `data-error`, never in its `aria-describedby`: `js/field.js`
+  lists it there and sets `aria-invalid="true"` only while the field is invalid, as its native
+  validity says, and announces a new error once, politely, as the visitor leaves the field. Without
+  script, a valid field is never described by its error. A field the server rendered invalid
+  carries `aria-invalid="true"` and the error in `aria-describedby` itself, and keeps them until the
+  visitor edits it.
 - Theme switch (`.theme-switch`): ## Themes.
 - Background pause toggle (`.icon-button.backdrop__control`): ## Game of Life (and other motifs).
 - Game of Life divider (`hr.life-divider`) and glider loader (`.glider-loader`): ## Game of Life (and
@@ -598,6 +639,9 @@ catalog shows every one in both themes.
   the touch icon, which iOS rounds itself). One look in both themes: the tile carries its own
   background, so it reads on a light or a dark tab bar. Each size (16, 32, 48 and 180 px) is drawn on
   whole pixels, never scaled. It is the default of a personal site that has no icon of its own.
+- Print (`css/utilities.css`, `@media print`): Latte on the paper itself, with no background, glow,
+  glass, motion, switch, canvas or pause toggle; a clipped or filled label takes the text around it;
+  code wraps instead of scrolling; a link out in running text prints its URL after it.
 
 Components beyond these are added when a site needs them, with the same tokens and rules.
 
@@ -641,14 +685,18 @@ site doesn't follow the visitor to another. `js/theme-init.js`, inline in `<head
 meta, applies it before first paint, so the wrong theme never flashes. It is written in the Hugo
 minifier's output form, so the dev server and the production build give the same bytes, and the
 site's CSP allows it by its sha256. Without script, the page follows the system and the switch
-stays hidden.
+stays hidden; while scripting is on (`@media (scripting: enabled)`, Baseline widely available), its
+box is kept, invisible, until the script reveals it, so nothing moves when it appears. The
+`theme-color` metas, one per scheme with its `media`, follow the system; while a theme is pinned,
+`js/theme-switch.js` gives them all its page tone, on load and on each switch, so a phone's browser
+bar matches the page.
 
-The switch (`.theme-switch`, `js/theme-switch.js`) is an icon button, `role="switch"` with a static
-`aria-label`, checked while Mocha shows. Its line icon names the other theme, the sun by night and
-the moon by day, so its shape tells the state. It has two states, the system's theme and its
-opposite: a click back to the system's theme removes the stored value, and a stored value is never
-dropped later, even when the system comes to match it. Another tab's choice applies through the
-`storage` event.
+The switch (`.theme-switch`, `js/theme-switch.js`) is an icon button, `rounded.sm`, `role="switch"`
+with a static `aria-label`, checked while Mocha shows. Its line icon names the other theme, the sun
+by night and the moon by day, so its shape tells the state. It has two states, the system's theme
+and its opposite: a click back to the system's theme removes the stored value, and a stored value
+is never dropped later, even when the system comes to match it. Another tab's choice applies through
+the `storage` event.
 
 Switching plays one animation: where same-document view transitions exist (a feature test on
 `document.startViewTransition`), the new theme grows over the old one as a circle from the
@@ -656,7 +704,9 @@ switch to the farthest corner, 700 ms (`duration-reveal`) on `ease-in-out`, a `c
 `::view-transition-new(root)` with the default cross-fade and blending off. The icon spins once with
 a pop (`duration-spin` on `ease-spring`). Without view transitions, or under reduced motion, the
 theme changes at once. The transition is scoped by `data-theme-reveal`, so a site's own view
-transitions keep theirs.
+transitions keep theirs. A click during a reveal ends it (its clip animation cancelled, its
+transition skipped) and starts the next from the theme it was showing: two reveals at once froze
+Chrome's renderer.
 
 ## Motion
 
@@ -665,12 +715,15 @@ transitions keep theirs.
 | `duration-fast`, `duration-base`, `duration-slow` | 120, 200, 400 ms | responses, hovers, reveals |
 | `tick` | 400 ms | one Game of Life generation or star frame |
 | `ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | structure: menus, link-draw, reveals |
-| `duration-shine`, `duration-shine-hover` | 1500 ms, 800 ms | the band through the title (three times on load), through the primary button and the site's name (once per hover) |
+| `ease-step` | `step-end` | the pixel accents: the glider loader, the terminal cursor |
+| `duration-shine`, `delay-shine`, `duration-shine-hover` | 1500 ms, 300 ms, 800 ms | the band through the title (three times on load, after the delay), through the primary button (once per hover) |
+| `duration-blink` | 1000 ms | one blink of the terminal cursor, five in all |
 | `duration-reveal`, `ease-in-out` | 700 ms, `cubic-bezier(0.65, 0, 0.35, 1)` | the theme switch's circle |
 | `duration-spin`, `ease-spring` | 600 ms, `cubic-bezier(0.34, 1.56, 0.64, 1)` | the theme switch's icon, its hover |
 
 Smooth, quick easing serves the modern structure and stepped timing the pixel accents; a single
-easing everywhere would lose one or the other. Durations come from these tokens only.
+easing everywhere would lose one or the other. Durations and delays come from these tokens only:
+`mise run tokens` fails on a time written in a stylesheet.
 
 Each page has a motion budget: at most one ambient background (with its pause toggle), one hero
 effect on the main title, and feedback on interactive elements through the shared effects.
@@ -682,7 +735,8 @@ reveal) run 5 s at most, then settle, whatever triggered them. A loader runs onl
 loads. Only a live background runs indefinitely, behind its pause toggle (WCAG 2.2.2).
 
 Every animation honours `prefers-reduced-motion`: under reduce, movement becomes an instant change,
-live backgrounds start paused, the divider and the cursor stay still. Wrap each animation in
+live backgrounds start paused whatever the stored choice, and pause if reduce comes on while they
+play; the divider and the cursor stay still. Wrap each animation in
 `@media (prefers-reduced-motion: no-preference)`. Nothing flashes more than three times a second.
 
 The preview catalog is a reference page, exempt from the motion budget: it shows every effect at
@@ -701,22 +755,33 @@ asks for interaction. Each use case has its motif:
 Live backgrounds (`.backdrop`, `js/backdrop.js`, `data-backdrop="life"` or `"space"`): cells and
 stars on the 8 px cell grid (`--cell`), at most one per page, low contrast (Game of Life cells in
 `motif-dim` on `bg`), one frame per `--tick`, stopped while off screen or the tab is hidden, a still
-frame under reduced motion, the canvas `aria-hidden`. Content over a background sits on a glass
-panel (## Elevation & Depth), since text over cells loses its contrast. Every live background has a
-pause toggle, an icon button with no border in its corner, its name changing between "Pause the
-background" and "Play the background". The choice is stored under `antoine-design:motion` (`paused`
-or `playing`) for the whole site; with none, backgrounds play, except under reduced motion, where
-they start paused. `data-start="paused"` holds one paused on load.
+frame under reduced motion, the canvas `aria-hidden`. A resize redraws once the size has held for a
+tick, and seeds a new colony only when the cell grid changes size, so a window drag or a font swap
+doesn't restart it. Content over a background sits on a glass panel (## Elevation & Depth), since
+text over cells loses its contrast. Every live background has a pause toggle, an icon button with no
+border in its corner, on a solid fill of the background's tone so its icon keeps 3:1 over any cell
+or star, its name changing between "Pause the background" and "Play the background". The choice is
+stored under `antoine-design:motion` (`paused` or `playing`) for the whole site; with none,
+backgrounds play. Under reduced motion they start paused whatever is stored, and pause when reduce
+comes on; the toggle still plays one for a visitor who asks. `data-start="paused"` holds one paused
+on load.
 
 The space scene is pixel-rendered, in the same language as the cells: square stars on the grid
 that blink on and off in steps, never smooth glows, and a galaxy of pixel clusters in the motif
 accents over `surface-inset`, turning by one step per frame.
 
 The divider (`<hr class="life-divider">`) is a band of still lifes and oscillators, a mask over
-`motif-dim`, static. The live variant (`.life-divider--live`, `js/life-divider.js`) runs once in
-view, a generation per tick, 5 s at most, then settles. The glider loader (`.glider-loader`,
-`role="status"`) steps through the glider's four phases while it is shown, and the page shows it
-only while something loads.
+`motif-dim`, static. Its mask is a `data:` image, so the site's CSP needs `data:` in `img-src`. The
+live variant (`.life-divider--live`, `js/life-divider.js`) runs once in view, a generation per
+tick, 5 s at most, then settles. Its band is a bounded universe of three rows: cells outside it are
+dead, so the generations are Conway's, and the last one repeats across the width like the static
+mask, so a divider that widens later stays filled.
+
+The glider loader (`.glider-loader`, `role="status"`) is a live region that stays in the page,
+empty. While something loads, the page shows its glider (`.glider-loader__glider`, `hidden` the
+rest of the time) and writes the loading text into `.glider-loader__label`, then empties it: a
+region that appears with its text already in it is often not announced. The glider steps through
+its four phases only while it shows.
 
 Creatures give "cute" its form: a small cast of original pixel creatures with a simple personality,
 for empty states, 404 and error pages, loaders, about pages and the odd section header. Drawing
@@ -732,11 +797,12 @@ rules for a new one:
   on its back, always off on a diagonal; Tortle, a tortoise who guides the lost (404); Nullbit, a
   square blue monster with one antenna, keeper of empty lists.
 
-Sprites are SVG files in `sprites/` with the palette's hex values, which the layer allows in
-illustration files. Shown at a whole scale (4x: 64 px, 8x: 128 px) with `image-rendering:
-pixelated`, `width` and `height` in the markup. A raster sprite goes through Hugo with
-`nearestNeighbor`, lossless WebP and a `drawing` or `icon` hint (Hugo 0.163.0 or later), scaled by
-whole factors only. Monochrome icons and motifs use `currentColor` or a colour token.
+Sprites and all pixel art follow one rule. SVG where possible: the sprites are SVG files in
+`sprites/` with the palette's hex values, which the layer allows in illustration files. Otherwise
+PNG or lossless WebP through Hugo's image processing: `nearestNeighbor`, `webp lossless`, a
+`drawing` or `icon` hint, Hugo 0.163.0 or later. Either way, scaled by integer factors only (4x:
+64 px, 8x: 128 px for a 16 px sprite), with `image-rendering: pixelated` and `width` and `height`
+set in the markup. Monochrome icons and motifs use `currentColor` or a colour token.
 
 ## Agent Prompt Guide
 

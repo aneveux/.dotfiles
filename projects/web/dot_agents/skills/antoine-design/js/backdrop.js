@@ -4,10 +4,12 @@
 //
 // Each background has a pause toggle (.backdrop__control). The choice is kept in localStorage under
 // "antoine-design:motion" ("paused" or "playing") and applies to every background of the site; with
-// no choice, backgrounds play, except under prefers-reduced-motion, where they start paused.
+// no choice, backgrounds play. Under prefers-reduced-motion they start paused whatever the choice,
+// and a switch to reduce pauses them; the toggle still plays one for the visitor who asks.
 // data-start="paused" holds one paused on load whatever the choice (the preview catalog). Only one
 // background plays at a time on a page. A playing background stops drawing while it is off screen or
-// the tab is hidden; a paused one keeps its last frame, still.
+// the tab is hidden; a paused one keeps its last frame, still. A resize redraws once it settles, and
+// seeds a new colony only when the cell grid changes size.
 const STORAGE_KEY = "antoine-design:motion";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const backdrops = [];
@@ -29,14 +31,14 @@ function storeChoice(choice) {
 }
 
 function startsPlaying(element) {
-  if (element.dataset.start === "paused") {
+  if (element.dataset.start === "paused" || reducedMotion.matches) {
     return false;
   }
-  const choice = storedChoice();
-  if (choice === "paused" || choice === "playing") {
-    return choice === "playing";
-  }
-  return !reducedMotion.matches;
+  return storedChoice() !== "paused";
+}
+
+function tickOf(element) {
+  return Number.parseFloat(getComputedStyle(element).getPropertyValue("--tick")) || 400;
 }
 
 // Custom properties hold light-dark() pairs: a probe's computed colour resolves them in the theme
@@ -211,6 +213,8 @@ function setUp(element) {
   element.append(probe);
   const state = { element, playing: false, visible: true, timer: 0 };
   let size = 8;
+  let grid = "";
+  let settle = 0;
 
   const draw = () => {
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -223,7 +227,12 @@ function setUp(element) {
     size = Math.max(1, Math.round(cell * ratio));
     canvas.width = Math.round(element.clientWidth * ratio);
     canvas.height = Math.round(element.clientHeight * ratio);
-    renderer.resize(Math.ceil(canvas.width / size), Math.ceil(canvas.height / size));
+    const cols = Math.ceil(canvas.width / size);
+    const rows = Math.ceil(canvas.height / size);
+    if (`${cols}x${rows}` !== grid) {
+      grid = `${cols}x${rows}`;
+      renderer.resize(cols, rows);
+    }
     draw();
   };
 
@@ -231,11 +240,10 @@ function setUp(element) {
     window.clearInterval(state.timer);
     state.timer = 0;
     if (state.playing && state.visible && !document.hidden) {
-      const tick = Number.parseFloat(getComputedStyle(element).getPropertyValue("--tick")) || 400;
       state.timer = window.setInterval(() => {
         renderer.step();
         draw();
-      }, tick);
+      }, tickOf(element));
     }
   };
 
@@ -252,7 +260,16 @@ function setUp(element) {
   state.schedule = schedule;
   state.redraw = draw;
 
-  new ResizeObserver(resize).observe(element);
+  // The first size draws at once; later ones wait a tick of calm, so a window drag or a font swap
+  // doesn't recompute the colony on every frame.
+  new ResizeObserver(() => {
+    window.clearTimeout(settle);
+    if (grid) {
+      settle = window.setTimeout(resize, tickOf(element));
+    } else {
+      resize();
+    }
+  }).observe(element);
   new IntersectionObserver(([entry]) => {
     state.visible = entry.isIntersecting;
     schedule();
@@ -293,6 +310,18 @@ for (const state of backdrops) {
 document.addEventListener("visibilitychange", () => {
   for (const state of backdrops) {
     state.schedule();
+  }
+});
+
+// A switch to reduced motion pauses what plays, without storing a choice.
+reducedMotion.addEventListener("change", () => {
+  if (!reducedMotion.matches) {
+    return;
+  }
+  for (const state of backdrops) {
+    if (state.playing) {
+      state.setPlaying(false);
+    }
   }
 });
 

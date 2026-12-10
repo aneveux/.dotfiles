@@ -6,9 +6,11 @@
  * runs a few generations once it comes into view, 5 s at most, then settles. js/life-divider.js
  * reads its seed from this mask, so the pattern lives only here: unit squares, "M<x> <y>h1v1h-1z".
  *
- * Glider loader (.glider-loader): the glider's four phases, one per step, in a 4 by 4 cell box,
- * while the loader is shown; the page shows it only while something loads. Under reduced motion it
- * holds the first phase. */
+ * Glider loader (.glider-loader, role="status"): a live region that stays in the page, empty. While
+ * something loads, the page shows its glider (.glider-loader__glider, hidden otherwise) and writes
+ * the loading text into .glider-loader__label, then empties it: a region that appears with its text
+ * already in it is often not announced. The glider steps through its four phases, one per step, in
+ * a 4 by 4 cell box. Under reduced motion it holds the first phase. */
 
 @layer components {
   .life-divider {
@@ -31,10 +33,6 @@
     font-size: var(--text-pixel-11-size);
     line-height: var(--text-pixel-11-leading);
     text-transform: uppercase;
-  }
-
-  .glider-loader[hidden] {
-    display: none;
   }
 
   .glider-loader__glider {
@@ -61,7 +59,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .glider-loader__glider::before {
-      animation: glider calc(4 * var(--duration-base)) step-end infinite;
+      animation: glider calc(4 * var(--duration-base)) var(--ease-step) infinite;
     }
   }
 

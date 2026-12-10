@@ -5,12 +5,16 @@
  * motion the letters only glow. */
 
 @layer components {
+  /* The solid path (reduced motion, or no background-clip: text): a text shadow under the letters'
+     own colour. */
   .title-glow {
     text-shadow: 0 0 var(--space-8) color-mix(in srgb, var(--color-glow) 45%, transparent);
   }
 
   @supports (background-clip: text) {
     @media (prefers-reduced-motion: no-preference) {
+      /* The fill is a background clipped to the letters, which a text shadow would paint over: the
+         glow is a drop shadow of the letters instead, drawn under them. */
       .title-glow {
         background:
           linear-gradient(
@@ -22,7 +26,10 @@
           100% 0 / 300% 100% no-repeat;
         background-clip: text;
         color: transparent;
-        animation: title-shine var(--duration-shine) var(--ease-in-out) 300ms 3 both;
+        text-shadow: none;
+        /* drop-shadow() blurs twice as wide as a text shadow of the same length: half matches it. */
+        filter: drop-shadow(0 0 var(--space-4) color-mix(in srgb, var(--color-glow) 45%, transparent));
+        animation: title-shine var(--duration-shine) var(--ease-in-out) var(--delay-shine) 3 both;
       }
     }
   }

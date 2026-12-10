@@ -5,9 +5,11 @@
 """Generate tokens.css and CONTRAST.md from the DESIGN.md front matter; fail on any broken rule.
 
 The front matter's `colors` hold one role per key: unprefixed for Mocha, `latte-` for Latte. Its
-`contrast` map says how each role is checked, and `palette` holds the two Catppuccin flavours every
-role must come from. Ratios are WCAG 2 contrast (G18), compared unrounded with their threshold, so
-4.499 fails 4.5.
+`contrast` map says how each role is checked, glass included, and `palette` holds the two Catppuccin
+flavours every role must come from. Ratios are WCAG 2 contrast (G18), compared unrounded with their
+threshold, so 4.499 fails 4.5. It also checks the type scale (Departure Mono at multiples of 11 px),
+the 4 px grid, and the system's stylesheets: the link colour each surface sets, the glass rules, and
+durations that come from the motion tokens only.
 
 tokens.css follows the web contract (CONTRACT.md, section 6, and the new-site starter's
 tests/test_tokens.py): `--palette-latte-*` and `--palette-mocha-*` hold the only hex values, each
@@ -26,6 +28,7 @@ import math
 import re
 import sys
 from dataclasses import dataclass
+from itertools import product
 from pathlib import Path
 
 import yaml
@@ -40,6 +43,17 @@ USAGE_GLOBS = ("css/**/*.css", "js/**/*.js", "preview/**/*.css", "preview/**/*.j
 USES = re.compile(r"var\(\s*(--[\w-]+)|(?:getPropertyValue|token)\(\s*\"(--[\w-]+)\"")
 DECLARES = re.compile(r"(?<![\w-])(--[\w-]+)\s*:")
 REFERENCE = re.compile(r"^\{([\w-]+)\.([\w-]+)\}$")
+# The stylesheets a site copies, for the rules on how they draw: everything under css/ but the
+# generated fonts.css.
+SHIPPED_CSS = "css/**/*.css"
+COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
+# A declaration block: the selector since the last brace, and declarations without nested blocks.
+RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+COLOUR_VAR = re.compile(r"^var\(--color-([\w-]+)\)$")
+TIME = re.compile(r"(?<![\w.#-])\d*\.?\d+m?s\b")
+PX = re.compile(r"(-?\d*\.?\d+)px")
+GRID_PX = 4
+PIXEL_PX = 11
 # The Stitch spec's sections, in its order when present; the system's own follow, the agent guide
 # last. A repeated heading makes the file invalid.
 SECTIONS = (
@@ -123,6 +137,32 @@ class Pair:
 
 
 @dataclass(frozen=True)
+class Glass:
+    opacity: float  # the panel tone's share, 0 to 1
+    text: tuple[str, ...]
+    ui: tuple[str, ...]
+    backdrops: dict[str, tuple[tuple[str, ...], tuple[str, ...]]]  # name -> (panel tones, drawn roles)
+
+
+@dataclass(frozen=True)
+class GlassPair:
+    theme: str
+    role: str
+    colour: Colour
+    backdrop: str
+    panel: str
+    draw: str
+    composite: str  # the panel over the drawn colour, as hex
+    kind: str
+    minimum: float
+    ratio: float
+
+    @property
+    def passes(self) -> bool:
+        return self.ratio >= self.minimum
+
+
+@dataclass(frozen=True)
 class TypeStyle:
     name: str
     family: str
@@ -155,6 +195,9 @@ class Design:
     strokes: dict[str, str]
     motion: dict[str, str]
     layers: dict[str, str]
+    effects: dict[str, str]
+    glass: Glass
+    components: dict[str, dict[str, str]]
 
 
 def read_front_matter(path: Path) -> dict:
@@ -232,7 +275,46 @@ def parse_contrast(data: dict, roles: set[str]) -> tuple[tuple[str, ...], dict, 
     stray = sorted(backgrounds - roles)
     if stray:
         raise DesignError(f"contrast: drawn on roles that don't exist: {stray}")
+    nowhere = sorted(role for group in (text, ui) for role, on in group.items() if not on)
+    if nowhere:
+        raise DesignError(f"contrast: text or ui roles drawn on no surface, so never checked: {nowhere}")
     return surfaces, text, ui, decorative
+
+
+def role_list(value: object, where: str) -> tuple[str, ...]:
+    if not isinstance(value, list) or not value:
+        raise DesignError(f"{where}: expected a non-empty list of roles")
+    return tuple(str(role) for role in value)
+
+
+def parse_glass(data: dict, roles: set[str], text: dict, ui: dict, surfaces: tuple[str, ...]) -> Glass:
+    """contrast.glass: the roles allowed on glass, and each background's panel tones and colours."""
+    glass = (data.get("contrast") or {}).get("glass")
+    if not isinstance(glass, dict):
+        raise DesignError("contrast.glass: missing, and the system draws glass over its backgrounds")
+    share = str((data.get("effects") or {}).get("glass-opacity", ""))
+    if not share.endswith("%") or not 0 < float(share.removesuffix("%")) <= 100:
+        raise DesignError(f"effects.glass-opacity: expected a percentage, got {share!r}")
+    on_glass = {kind: role_list(glass.get(kind), f"contrast.glass.{kind}") for kind in ("text", "ui")}
+    for kind, group in (("text", text), ("ui", ui)):
+        outside = sorted(set(on_glass[kind]) - set(group))
+        if outside:
+            raise DesignError(f"contrast.glass.{kind}: not {kind} roles of the contrast map: {outside}")
+    backdrops = {}
+    for name, backdrop in (glass.get("backdrops") or {}).items():
+        where = f"contrast.glass.backdrops.{name}"
+        panels = role_list((backdrop or {}).get("panels"), f"{where}.panels")
+        draws = role_list((backdrop or {}).get("draws"), f"{where}.draws")
+        if not set(panels) <= set(surfaces):
+            raise DesignError(
+                f"{where}.panels: panel tones must be surfaces: {sorted(set(panels) - set(surfaces))}"
+            )
+        if not set(draws) <= roles:
+            raise DesignError(f"{where}.draws: roles not in colors: {sorted(set(draws) - roles)}")
+        backdrops[str(name)] = (panels, draws)
+    if not backdrops:
+        raise DesignError("contrast.glass.backdrops: no background to check")
+    return Glass(float(share.removesuffix("%")) / 100, on_glass["text"], on_glass["ui"], backdrops)
 
 
 def parse_px(value: object, where: str) -> float:
@@ -285,6 +367,7 @@ def load(path: Path) -> Design:
     palette = parse_palette(data)
     roles = parse_roles(data, palette)
     surfaces, text, ui, decorative = parse_contrast(data, set(roles["mocha"]))
+    glass = parse_glass(data, set(roles["mocha"]), text, ui, surfaces)
     version = str(data.get("designVersion") or "")
     if not version:
         raise DesignError("designVersion: missing")
@@ -294,7 +377,12 @@ def load(path: Path) -> Design:
     strokes = group(data, "strokes")
     motion = group(data, "motion")
     layers = group(data, "layers")
+    effects = group(data, "effects")
     fonts = parse_fonts(data, styles)
+    components = {
+        str(name): {str(key): str(value) for key, value in (properties or {}).items()}
+        for name, properties in (data.get("components") or {}).items()
+    }
     return Design(
         version,
         palette,
@@ -310,17 +398,32 @@ def load(path: Path) -> Design:
         strokes,
         motion,
         layers,
+        effects,
+        glass,
+        components,
     )
 
 
+def channels(hex_value: str) -> tuple[float, float, float]:
+    red, green, blue = (int(hex_value[index : index + 2], 16) / 255 for index in (1, 3, 5))
+    return red, green, blue
+
+
 def luminance(hex_value: str) -> float:
-    channels = (int(hex_value[index : index + 2], 16) / 255 for index in (1, 3, 5))
-    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return channel_luminance(channels(hex_value))
+
+
+def channel_luminance(rgb: tuple[float, float, float]) -> float:
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
     return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
 
 
 def contrast(first: str, second: str) -> float:
-    lighter, darker = sorted((luminance(first), luminance(second)), reverse=True)
+    return luminance_contrast(luminance(first), luminance(second))
+
+
+def luminance_contrast(first: float, second: float) -> float:
+    lighter, darker = sorted((first, second), reverse=True)
     return (lighter + 0.05) / (darker + 0.05)
 
 
@@ -342,6 +445,46 @@ def pairs(design: Design) -> list[Pair]:
         for role, surfaces in group.items()
         for surface in surfaces
     ]
+
+
+def composite(panel: str, drawn: str, share: float) -> tuple[float, float, float]:
+    """A panel tone at `share` over a drawn colour, blended as the browser does, in sRGB."""
+    red, green, blue = (
+        share * tone + (1 - share) * under
+        for tone, under in zip(channels(panel), channels(drawn), strict=True)
+    )
+    return red, green, blue
+
+
+def to_hex(rgb: tuple[float, float, float]) -> str:
+    return "#" + "".join(f"{round(channel * 255):02x}" for channel in rgb)
+
+
+def glass_pairs(design: Design) -> list[GlassPair]:
+    """Each role allowed on glass, against every panel tone over every colour its background draws."""
+    glass = design.glass
+    groups = (("text", glass.text, TEXT_MINIMUM), ("ui", glass.ui, UI_MINIMUM))
+    found = []
+    for theme, colours in design.roles.items():
+        for (kind, roles, minimum), (backdrop, (panels, draws)) in product(groups, glass.backdrops.items()):
+            for role, panel, drawn in product(roles, panels, draws):
+                mixed = composite(colours[panel].hex, colours[drawn].hex, glass.opacity)
+                ratio = luminance_contrast(luminance(colours[role].hex), channel_luminance(mixed))
+                found.append(
+                    GlassPair(
+                        theme,
+                        role,
+                        colours[role],
+                        backdrop,
+                        panel,
+                        drawn,
+                        to_hex(mixed),
+                        kind,
+                        minimum,
+                        ratio,
+                    )
+                )
+    return found
 
 
 def latte_problems(design: Design) -> list[str]:
@@ -386,20 +529,114 @@ def coverage_problems(design: Design) -> list[str]:
     return [f"focus is not checked on {', '.join(missing)}"] if missing else []
 
 
-def lowest_text_ratio(computed: list[Pair], theme: str) -> Pair:
-    return min(
-        (pair for pair in computed if pair.theme == theme and pair.kind == "text"),
-        key=lambda pair: pair.ratio,
-    )
+def type_problems(design: Design) -> list[str]:
+    """Departure Mono only at multiples of 11 px, its line heights whole pixels on the 4 px grid."""
+    pixel = (design.fonts.get("pixel") or ("",))[0]
+    problems = []
+    for style in design.styles:
+        if style.family != pixel:
+            continue
+        if style.size_px % PIXEL_PX:
+            problems.append(
+                f"typography.{style.name}: {pixel} at {style.size_px:g} px, not a multiple of 11 px"
+            )
+        leading = str(style.properties.get("lineHeight", ""))
+        if not leading.endswith("px") or parse_px(leading, f"typography.{style.name}") % GRID_PX:
+            problems.append(f"typography.{style.name}: line height {leading}, not whole px on the 4 px grid")
+    return problems
 
 
-def style_problems(design: Design, computed: list[Pair]) -> list[str]:
+def grid_lengths(value: str) -> list[str]:
+    """The px lengths of a value; of a clamp(), its bounds only, the middle being fluid."""
+    if value.startswith("clamp(") and value.endswith(")"):
+        bounds = [bound.strip() for bound in value.removeprefix("clamp(").removesuffix(")").split(",")]
+        return PX.findall(f"{bounds[0]} {bounds[-1]}")
+    return PX.findall(value)
+
+
+def grid_problems(design: Design) -> list[str]:
+    """Spacing tokens and the components' padding and sizes sit on the 4 px grid."""
+    values = {f"spacing.{key}": value for key, value in design.spacing.items()}
+    values |= {
+        f"components.{name}.{key}": value
+        for name, properties in design.components.items()
+        for key, value in properties.items()
+        if key in ("padding", "size", "height")
+    }
     return [
-        f"{style.name} ({style.family} {style.size_px:g} px) needs {style.minimum}, but {lowest.role} "
-        f"on {lowest.surface} is {truncate(lowest.ratio)} in {theme.capitalize()}"
-        for style in design.styles
-        for theme in THEMES
-        if (lowest := lowest_text_ratio(computed, theme)).ratio < style.minimum
+        f"{where}: {value} is off the 4 px grid"
+        for where, value in values.items()
+        if any(float(length) % GRID_PX for length in grid_lengths(value))
+    ]
+
+
+def stylesheet_rules() -> list[tuple[str, str, dict[str, str]]]:
+    """Each declaration block of the shipped stylesheets: file, selector, declarations."""
+    rules = []
+    for path in sorted(ROOT.glob(SHIPPED_CSS)):
+        text = COMMENT.sub("", path.read_text(encoding="utf-8"))
+        for match in RULE.finditer(text):
+            declarations = {}
+            for declaration in match.group(2).split(";"):
+                name, colon, value = declaration.partition(":")
+                if colon:
+                    declarations[name.strip()] = " ".join(value.split())
+            rules.append((path.relative_to(ROOT).as_posix(), " ".join(match.group(1).split()), declarations))
+    return rules
+
+
+def colour_role(value: str) -> str | None:
+    match = COLOUR_VAR.match(value)
+    return match.group(1) if match else None
+
+
+def surface_problems(design: Design, rules: list[tuple[str, str, dict[str, str]]]) -> list[str]:
+    """A rule that sets --surface-fill sets --link-color to a role the contrast map checks there, so
+    a link on that surface never falls back to a colour checked only on bg."""
+    problems = []
+    for where, selector, declarations in rules:
+        if "--surface-fill" not in declarations:
+            continue
+        surface = colour_role(declarations["--surface-fill"])
+        link = colour_role(declarations.get("--link-color", ""))
+        if surface not in design.surfaces:
+            problems.append(
+                f"{where} {selector}: --surface-fill is {declarations['--surface-fill']}, no surface"
+            )
+        elif link is None:
+            problems.append(f"{where} {selector}: sets --surface-fill but no --link-color")
+        elif surface not in design.text.get(link, ()):
+            problems.append(
+                f"{where} {selector}: links in {link} on {surface}, a pair the contrast map doesn't check"
+            )
+    return problems
+
+
+def glass_rule_problems(design: Design, rules: list[tuple[str, str, dict[str, str]]]) -> list[str]:
+    """A glass rule (backdrop-filter) mixes its tone at --glass-opacity, and sets links and muted text
+    to roles checked on glass."""
+    problems = []
+    for where, selector, declarations in rules:
+        if declarations.get("backdrop-filter", "none") == "none":
+            continue
+        if "var(--glass-opacity)" not in declarations.get("background-color", ""):
+            problems.append(
+                f"{where} {selector}: glass whose background-color doesn't use var(--glass-opacity)"
+            )
+        for variable in ("--link-color", "--color-muted"):
+            if colour_role(declarations.get(variable, "")) not in design.glass.text:
+                allowed = ", ".join(design.glass.text)
+                problems.append(f"{where} {selector}: glass must set {variable} to one of {allowed}")
+    return problems
+
+
+def duration_problems(rules: list[tuple[str, str, dict[str, str]]]) -> list[str]:
+    """Durations and delays come from the motion tokens: no time literal in a shipped stylesheet."""
+    return [
+        f"{where} {selector}: {name}: {value} holds a time literal, use a motion token"
+        for where, selector, declarations in rules
+        for name, value in declarations.items()
+        if TIME.search(value)
     ]
 
 
@@ -437,30 +674,36 @@ def pair_table(computed: list[Pair], theme: str) -> list[str]:
     return rows
 
 
-def style_table(design: Design, computed: list[Pair]) -> list[str]:
-    lowest = {theme: lowest_text_ratio(computed, theme) for theme in THEMES}
-    head = ("Style", "Face", "Size", "Weight", "Large text", "Minimum")
-    rows = [row(*head, "Lowest text pair, Mocha", "Lowest text pair, Latte", "Result"), row(*["---"] * 9)]
+def style_table(design: Design) -> list[str]:
+    head = ("Style", "Face", "Size", "Weight", "Large text", "Minimum it could take")
+    rows = [row(*head), row(*["---"] * len(head))]
     for style in design.styles:
-        verdict = all(lowest[theme].ratio >= style.minimum for theme in THEMES)
-        cells = [
-            f"{truncate(lowest[theme].ratio)} ({lowest[theme].role} on {lowest[theme].surface})"
-            for theme in THEMES
-        ]
         large = "yes" if style.large else "no"
-        size = f"{style.size_px:g} px"
         rows.append(
-            row(
-                style.name,
-                style.family,
-                size,
-                style.weight,
-                large,
-                f"{style.minimum:g}",
-                *cells,
-                verdict_cell(verdict),
-            )
+            row(style.name, style.family, f"{style.size_px:g} px", style.weight, large, f"{style.minimum:g}")
         )
+    return rows
+
+
+def glass_table(glassed: list[GlassPair], theme: str) -> list[str]:
+    """The lowest pair of each role on each background, the one that decides."""
+    rows = [row("Role", "Colour", "On", "Ratio", "Minimum", "Result"), row(*["---"] * 6)]
+    lowest: dict[tuple[str, str], GlassPair] = {}
+    for pair in glassed:
+        key = (pair.role, pair.backdrop)
+        if pair.theme == theme and (key not in lowest or pair.ratio < lowest[key].ratio):
+            lowest[key] = pair
+    rows += [
+        row(
+            pair.role,
+            colour_cell(pair.colour),
+            f"{pair.backdrop}: {pair.panel} over {pair.draw} (`{pair.composite}`)",
+            truncate(pair.ratio),
+            f"{pair.minimum:g} ({pair.kind})",
+            verdict_cell(pair.passes),
+        )
+        for pair in lowest.values()
+    ]
     return rows
 
 
@@ -473,11 +716,12 @@ def role_table(design: Design, roles: list[str], why: dict[str, str] | None = No
     return rows
 
 
-def render_contrast(design: Design, computed: list[Pair], problems: list[str]) -> str:
-    failing = [pair for pair in computed if not pair.passes]
+def render_contrast(
+    design: Design, computed: list[Pair], glassed: list[GlassPair], problems: list[str]
+) -> str:
+    failing = [pair for pair in [*computed, *glassed] if not pair.passes]
     verdict = (
-        f"{len(computed)} pairs and {len(design.styles)} type styles, all passing; "
-        "no Latte or link rule broken."
+        f"{len(computed)} pairs and {len(glassed)} glass pairs, all passing; no rule broken."
         if not (failing or problems)
         else f"{len(failing)} failing pairs and {len(problems)} broken rules: see below."
     )
@@ -498,15 +742,27 @@ def render_contrast(design: Design, computed: list[Pair], problems: list[str]) -
         lines += ["## Broken rules", "", *[f"- {problem}" for problem in problems], ""]
     for theme in THEMES:
         lines += [f"## {theme.capitalize()}", "", *pair_table(computed, theme), ""]
+    share = f"{design.glass.opacity * 100:g} %"
+    for theme in THEMES:
+        lines += [
+            f"## Glass, {theme.capitalize()}",
+            "",
+            f"A panel at {share} of its tone over a live background. Each role allowed on glass is",
+            "checked against every panel tone of a background mixed over every colour that background",
+            "draws, unblurred; the table shows the lowest of them for each role and background.",
+            "",
+            *glass_table(glassed, theme),
+            "",
+        ]
     lines += [
         "## Type styles",
         "",
-        "The ratio a style needs depends on its size and weight: large text (24 px, or 18.67 px at",
-        "weight 700) needs 3:1, everything else 4.5:1. Departure Mono has one weight, 400, so at 11 and",
-        "22 px it is normal text. Every text role must pass in every style, so the lowest text pair of",
-        "each theme decides.",
+        "The ratio a style could take depends on its size and weight: large text (24 px, or 18.67 px",
+        "at weight 700) may go down to 3:1, everything else needs 4.5:1. Departure Mono has one weight,",
+        "400, so at 11 and 22 px it is normal text. Every text pair above is held to 4.5:1, so any text",
+        "role may take any style: the 3:1 of large text is never relied on.",
         "",
-        *style_table(design, computed),
+        *style_table(design),
         "",
         "## Surfaces",
         "",
@@ -624,6 +880,7 @@ TOKENS_HEADER = """\
  *   6. Strokes, focus and underlines, in px.
  *   7. Motion: durations and easings.
  *   8. Layers: z-index values.
+ *   9. Effects: the share of its tone a glass panel keeps.
  * The page follows the system's scheme; data-theme="latte" or "mocha" on <html> pins it.
  */"""
 
@@ -656,6 +913,9 @@ def render_tokens(design: Design, computed: list[Pair]) -> str:
         "",
         "    /* 8. Layers */",
         *verbatim_lines(design.layers),
+        "",
+        "    /* 9. Effects */",
+        *verbatim_lines(design.effects),
         "  }",
     ]
     pins = [
@@ -714,15 +974,21 @@ def run(check: bool) -> int:
         print(f"tokens.py: {error}", file=sys.stderr)
         return 1
     computed = pairs(design)
+    glassed = glass_pairs(design)
+    rules = stylesheet_rules()
     problems = (
         latte_problems(design)
         + link_problems(design)
         + coverage_problems(design)
-        + style_problems(design, computed)
+        + type_problems(design)
+        + grid_problems(design)
+        + surface_problems(design, rules)
+        + glass_rule_problems(design, rules)
+        + duration_problems(rules)
     )
     tokens_css = render_tokens(design, computed)
     problems += usage_problems(tokens_css) + section_problems(DESIGN)
-    outputs = {CONTRAST: render_contrast(design, computed, problems), TOKENS: tokens_css}
+    outputs = {CONTRAST: render_contrast(design, computed, glassed, problems), TOKENS: tokens_css}
     status = 0
     for path, content in outputs.items():
         if not check:
@@ -733,6 +999,12 @@ def run(check: bool) -> int:
     failures = [
         f"{pair.theme} {pair.role} on {pair.surface}: {truncate(pair.ratio)} < {pair.minimum:g}"
         for pair in computed
+        if not pair.passes
+    ]
+    failures += [
+        f"{pair.theme} {pair.role} on glass ({pair.backdrop}: {pair.panel} over {pair.draw}): "
+        f"{truncate(pair.ratio)} < {pair.minimum:g}"
+        for pair in glassed
         if not pair.passes
     ]
     for failure in failures + problems:

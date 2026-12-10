@@ -1,9 +1,10 @@
 /* Theme switch (.theme-switch): an icon button with role="switch" and a static aria-label, checked
  * while the night theme (Mocha) shows. It ships hidden and js/theme-switch.js reveals it: without
- * script the page follows the system. The icon names the other theme: the sun by night, the moon by
- * day, so its shape, not its colour, tells the state. Line icons on a 24 grid, a 2 px stroke with
- * square caps, in currentColor. On a switch the icon spins once with a pop (.theme-switch--spin),
- * and on hover it grows. */
+ * script the page follows the system. While scripting is on, its box is kept, invisible, until the
+ * script reveals it, so nothing moves when it appears. The icon names the other theme: the sun by
+ * night, the moon by day, so its shape, not its colour, tells the state. Line icons on a 24 grid, a
+ * 2 px stroke with square caps, in currentColor. On a switch the icon spins once with a pop
+ * (.theme-switch--spin), and on hover it grows. */
 
 @layer components {
   .theme-switch {
@@ -14,7 +15,7 @@
     padding: var(--space-2);
     margin: calc(-1 * var(--space-2));
     border: 0;
-    border-radius: var(--radius-none);
+    border-radius: var(--radius-sm);
     background-color: transparent;
     color: var(--color-on-surface);
     cursor: pointer;
@@ -23,6 +24,13 @@
   /* display above would show the button before the script removes hidden. */
   .theme-switch[hidden] {
     display: none;
+  }
+
+  @media (scripting: enabled) {
+    .theme-switch[hidden] {
+      display: inline-grid;
+      visibility: hidden;
+    }
   }
 
   .theme-switch:hover {

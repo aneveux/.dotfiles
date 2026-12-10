@@ -147,6 +147,8 @@ FACES = (
         (
             Fallback(400, "Liberation Sans:style=Regular", ARIAL),
             Fallback(600, "Liberation Sans:style=Bold", ARIAL_BOLD),
+            # The brand weight: Arial has no heavier face, so its bold scaled to Geist at 800.
+            Fallback(800, "Liberation Sans:style=Bold", ARIAL_BOLD),
         ),
     ),
     Face(

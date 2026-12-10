@@ -1,4 +1,6 @@
-/* Utilities come last and win. */
+/* Utilities come last and win, and so do the print rules: on paper the page is Latte, the day
+ * theme, text on the paper itself, with no background, glow, motion or control, and links in running
+ * text print where they go. */
 
 @layer utilities {
   /* Hidden on screen, kept in the accessibility tree. */
@@ -12,5 +14,70 @@
     clip-path: inset(50%) !important;
     white-space: nowrap !important;
     border: 0 !important;
+  }
+
+  @media print {
+    :root {
+      color-scheme: light;
+    }
+
+    *,
+    ::before,
+    ::after {
+      background: none;
+      box-shadow: none;
+      text-shadow: none;
+      filter: none;
+      backdrop-filter: none;
+      animation: none;
+      transition: none;
+    }
+
+    /* Their fill was a background clipped to the letters, or a label on a fill: the colour of the
+       text around them instead. */
+    .title-glow,
+    .site-header__name-text,
+    .button {
+      color: inherit;
+    }
+
+    .button {
+      border-color: var(--color-border);
+    }
+
+    .skip-link,
+    .theme-switch,
+    .backdrop__canvas,
+    .backdrop__control,
+    .glider-loader {
+      display: none;
+    }
+
+    .backdrop {
+      min-block-size: 0;
+    }
+
+    :where(pre) {
+      white-space: pre-wrap;
+    }
+
+    .code-block pre,
+    .terminal pre,
+    .table-scroll {
+      overflow: visible;
+    }
+
+    :where(p, li, dd, td, blockquote) > a[href^="http"]:not([class])::after {
+      content: " (" attr(href) ")";
+      overflow-wrap: anywhere;
+    }
+
+    :where(h1, h2, h3, h4, h5, h6) {
+      break-after: avoid;
+    }
+
+    :where(figure, pre, table, .card, .callout) {
+      break-inside: avoid;
+    }
   }
 }

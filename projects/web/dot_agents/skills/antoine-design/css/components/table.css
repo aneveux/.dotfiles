@@ -30,6 +30,8 @@
   }
 
   .table thead th {
+    --link-color: var(--color-link-on-surface);
+    --surface-fill: var(--color-surface);
     background-color: var(--color-surface);
     color: var(--color-on-surface);
     font-family: var(--text-pixel-11-font);
