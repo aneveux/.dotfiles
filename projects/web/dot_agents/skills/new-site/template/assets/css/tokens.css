@@ -1,0 +1,131 @@
+@layer tokens, base, layout, components, utilities;
+
+/* Design tokens: the only file with hex values (docs/DESIGN-SYSTEM.md).
+ *
+ * Order of this file, which is also the order to read it in:
+ *   1. Palette: the paper and ink neutrals and one accent, the only hex values of the site.
+ *      Referenced only from this file: templates and other stylesheets use the semantic tokens.
+ *   2. Semantic colours: light-dark(<light>, <dark>) pairs of palette tokens. Every token whose
+ *      value holds a colour carries one annotation, the comment alone on the line above it, that
+ *      tests/test_tokens.py reads and recomputes:
+ *        surface                                   a background other tokens render on
+ *        on: <surfaces> | <ratios light> | <ratios dark> [| ui | large]
+ *                                                  text or UI colour: one WCAG ratio per surface named
+ *                                                  (--color-<name>), at least 4.5, or 3 with ui or large
+ *        decorative[: why]                         no contrast requirement (hairlines, shadows)
+ *   3. Type: system stacks, the fluid scale, line heights, weights.
+ *   4. Space on the 4 px grid, gutters and widths.
+ *   5. Strokes, focus, underlines, the target size, radii, layers.
+ *   6. Motion: durations and easings.
+ */
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* 1. Palette */
+    --palette-paper: #fafaf7;
+    --palette-paper-dim: #eeede7;
+    --palette-ink: #1d1d1b;
+    --palette-ink-soft: #57564f;
+    --palette-stone: #8a8880;
+    --palette-night: #151514;
+    --palette-night-raised: #24241f;
+    --palette-mist: #ecebe5;
+    --palette-mist-soft: #b0aea5;
+    --palette-slate: #7d7b73;
+    --palette-accent: #1d5c9e;
+    --palette-accent-pale: #8bb9ec;
+    --palette-white: #ffffff;
+
+    /* 2. Semantic colours. Surfaces first: the page and the panels on it. */
+    /* surface */
+    --color-bg: light-dark(var(--palette-paper), var(--palette-night));
+    /* surface */
+    --color-surface: light-dark(var(--palette-paper-dim), var(--palette-night-raised));
+
+    /* on: bg surface | 16.15 14.39 | 15.30 13.05 */
+    --color-text: light-dark(var(--palette-ink), var(--palette-mist));
+    /* on: bg surface | 7.05 6.28 | 8.22 7.01 */
+    --color-text-muted: light-dark(var(--palette-ink-soft), var(--palette-mist-soft));
+    /* on: bg surface | 6.53 5.82 | 8.92 7.61 */
+    --color-link: light-dark(var(--palette-accent), var(--palette-accent-pale));
+    /* on: bg surface | 6.53 5.82 | 8.92 7.61 | ui */
+    --color-accent: light-dark(var(--palette-accent), var(--palette-accent-pale));
+    /* on: accent | 6.83 | 8.92 */
+    --color-on-accent: light-dark(var(--palette-white), var(--palette-night));
+    /* on: bg surface | 3.40 3.03 | 4.31 3.68 | ui */
+    --color-border: light-dark(var(--palette-stone), var(--palette-slate));
+    /* on: bg surface | 6.53 5.82 | 8.92 7.61 | ui */
+    --color-focus: light-dark(var(--palette-accent), var(--palette-accent-pale));
+    /* Hairlines take the colour of the text around them, so they work on every surface. */
+    /* decorative: separators only, never the sole boundary of a control */
+    --color-rule: color-mix(in oklab, currentColor 24%, transparent);
+
+    /* 3. Type */
+    --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Fluid scale, rem-based: step n runs from 1rem x 1.2^n at a 320 px viewport (20rem) to
+       1.125rem x 1.25^n at 1280 px (80rem), linear in between. Step 0 is the body. */
+    --step--1: clamp(0.8333rem, 0.8111rem + 0.1111vw, 0.9rem); /* 13.3 to 14.4 px */
+    --step-0: clamp(1rem, 0.9583rem + 0.2083vw, 1.125rem); /* 16.0 to 18.0 px */
+    --step-1: clamp(1.2rem, 1.1312rem + 0.3438vw, 1.4063rem); /* 19.2 to 22.5 px */
+    --step-2: clamp(1.44rem, 1.3341rem + 0.5297vw, 1.7578rem); /* 23.0 to 28.1 px */
+    --step-3: clamp(1.728rem, 1.5716rem + 0.7821vw, 2.1973rem); /* 27.6 to 35.2 px */
+    --step-4: clamp(2.0736rem, 1.8493rem + 1.1216vw, 2.7466rem); /* 33.2 to 43.9 px */
+
+    --leading-tight: 1.15;
+    --leading-snug: 1.3;
+    --leading-body: 1.6;
+    --measure: 65ch;
+    --weight-regular: 400;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* 4. Space, 4 px grid */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    --space-24: 6rem;
+    /* Vertical padding of a section, from 48 px at 320 px wide to 96 px at 1280 px. */
+    --space-section: clamp(var(--space-12), 2rem + 5vw, var(--space-24));
+    --gutter: clamp(var(--space-4), 5vw, var(--space-12));
+    --width-content: 60rem;
+
+    /* 5. Strokes, focus, underlines, the target size, radii, layers */
+    --border-thin: 1px;
+    --border-thick: 2px;
+    --focus-width: 3px;
+    --focus-offset: 3px;
+    --underline-offset: 0.18em;
+    --underline-thickness: max(1px, 0.06em);
+    --underline-thickness-hover: max(2px, 0.12em);
+    /* 44 px, the smallest block and inline size of a button or a toggle (WCAG 2.5.5): set it as
+       min-block-size and min-inline-size, so larger text still grows the control. */
+    --size-target: 2.75rem;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --z-skip-link: 20;
+
+    /* 6. Motion. Responses to an action take 200 to 400 ms. */
+    --duration-fast: 250ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :root.light {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+}

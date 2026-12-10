@@ -1,0 +1,54 @@
+# Build the site on a version tag and attach site.tar.gz to its GitHub release. The VPS pulls the
+# release on its own (vps/deploy-pull.sh): no secret and no inbound access on the server side.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish the release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release and attach site.tar.gz
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No tool cache in a release build: a poisoned cache would ship in the site archive.
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          cache: false
+
+      - name: Python dependencies
+        run: uv sync --locked
+
+      - name: Check (lint, tests, production build, links)
+        run: mise run check
+
+      - name: Package
+        env:
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          printf '%s %s\n' "$TAG" "$SHA" > public/version.txt
+          tar -czf site.tar.gz -C public .
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" site.tar.gz --clobber
+          else
+            gh release create "$TAG" site.tar.gz --title "$TAG" --generate-notes --verify-tag
+          fi

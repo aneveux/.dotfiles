@@ -1,0 +1,39 @@
+{{- /* Theme colours come from the --color-bg token of tokens.css, the only place the hex values live. */ -}}
+{{- $bg := partialCached "token-colors.html" "--color-bg" "--color-bg" }}
+{{- $title := .Title }}
+{{- if eq .Kind "404" }}{{ $title = i18n "not_found_title" }}{{ end }}
+{{- $fullTitle := site.Title }}
+{{- if not .IsHome }}{{ $fullTitle = printf "%s | %s" $title site.Title }}{{ end }}
+{{- $socialTitle := $title }}
+{{- if .IsHome }}{{ $socialTitle = site.Title }}{{ end }}
+{{- $description := or .Description site.Params.description }}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- /* Before any stylesheet: the browser paints its first frame in the system's scheme, and theme-script.html pins it to a stored choice. */ -}}
+<meta name="color-scheme" content="light dark">
+{{- partial "theme-script.html" . }}
+<title>{{ $fullTitle }}</title>
+<meta name="description" content="{{ $description }}">
+{{- with partialCached "main-css.html" . }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+{{- /* No icon yet: an empty data URL keeps browsers from requesting /favicon.ico and logging a 404. */ -}}
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="{{ $bg.light }}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{ $bg.dark }}" media="(prefers-color-scheme: dark)">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ $socialTitle }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="__OG_LOCALE__">
+
+<link rel="canonical" href="{{ .Permalink }}">
+{{- if eq .Kind "404" }}
+<meta name="robots" content="noindex">
+{{- else }}
+{{- with .Params.robots }}
+<meta name="robots" content="{{ . }}">
+{{- end }}
+{{- end }}

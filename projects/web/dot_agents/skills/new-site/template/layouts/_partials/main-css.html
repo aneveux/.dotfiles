@@ -1,0 +1,20 @@
+{{- /* Returns the shared stylesheet: tokens, base, layout, the components (one file per BEM block, by file name) and utilities, concatenated in the @layer order that tokens.css declares, published as css/main.css, minified and fingerprinted. Call it with partialCached. */ -}}
+{{- $sheets := slice }}
+{{- range slice "css/tokens.css" "css/base.css" "css/layout.css" }}
+  {{- with resources.Get . }}
+    {{- $sheets = $sheets | append . }}
+  {{- else }}
+    {{- errorf "main-css.html: assets/%s is missing" . }}
+  {{- end }}
+{{- end }}
+{{- range sort (resources.Match "css/components/*.css") "Name" }}
+  {{- $sheets = $sheets | append . }}
+{{- end }}
+{{- with resources.Get "css/utilities.css" }}
+  {{- $sheets = $sheets | append . }}
+{{- else }}
+  {{- errorf "main-css.html: assets/css/utilities.css is missing" }}
+{{- end }}
+{{- /* return must be the last command of its pipeline: assign the bundle first. */ -}}
+{{- $bundle := $sheets | resources.Concat "css/main.css" | minify | fingerprint }}
+{{- return $bundle }}

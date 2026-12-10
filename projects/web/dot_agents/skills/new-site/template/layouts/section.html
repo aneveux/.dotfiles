@@ -1,0 +1,16 @@
+{{- /* Every section without a template of its own: its content, then its pages. Without a section template, Hugo panics on a section that has content. */ -}}
+{{ define "main" }}
+<main id="main-content" tabindex="-1">
+  <div class="container section">
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+    {{- with .Pages }}
+    <ul>
+      {{- range . }}
+      <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </div>
+</main>
+{{ end }}

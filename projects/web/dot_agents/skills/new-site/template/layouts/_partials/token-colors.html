@@ -1,0 +1,23 @@
+{{- /* Returns the light and dark values of a colour token of assets/css/tokens.css, for the places that need a colour outside CSS (theme-color): a dict with "light" and "dark", the six-digit hex values in lower case. It follows light-dark() and var() references at any depth, and the build fails if the token is not defined, refers to an undefined one, or does not resolve to six-digit hex values in both themes. Expects the token name, for example "--color-bg". Call it with partialCached and the name as the variant. */ -}}
+{{- $name := . }}
+{{- $start := partialCached "token-value.html" $name $name }}
+{{- if not $start }}{{ errorf "token-colors.html: %s is not defined in assets/css/tokens.css" $name }}{{ end }}
+{{- $hex := slice }}
+{{- range $theme := slice 1 2 }}
+  {{- $value := $start }}
+  {{- range seq 8 }}
+    {{- with findRESubmatch `^light-dark\(\s*(.+?)\s*,\s*(.+?)\s*\)$` $value 1 }}
+      {{- $value = index (index . 0) $theme }}
+    {{- end }}
+    {{- with findRESubmatch `^var\(\s*(--[\w-]+)\s*\)$` $value 1 }}
+      {{- $reference := index . 0 1 }}
+      {{- $value = partialCached "token-value.html" $reference $reference }}
+      {{- if not $value }}{{ errorf "token-colors.html: %s refers to %s, which is not defined" $name $reference }}{{ end }}
+    {{- end }}
+  {{- end }}
+  {{- if not (findRE `^#[0-9a-fA-F]{6}$` $value) }}
+    {{- errorf "token-colors.html: %s resolves to %q, not a six-digit hex value" $name $value }}
+  {{- end }}
+  {{- $hex = $hex | append (lower $value) }}
+{{- end }}
+{{- return dict "light" (index $hex 0) "dark" (index $hex 1) }}

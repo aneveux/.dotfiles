@@ -1,29 +1,59 @@
 # Web projects
 
-Shared conventions for every project under `~/projects/web`. Project rules live in each project's
-own `AGENTS.md` and win over this file. This layer (this file, `.agents/`, `.opencode/`,
-`opencode.jsonc`) is versioned with chezmoi.
+Shared layer for every site under `~/projects/web`: these conventions, the contract every site
+meets (`CONTRACT.md`), learnings that hold for any site (`LEARNINGS.md`), skills (`.agents/`),
+agents and commands (`.opencode/`), and the Chrome DevTools MCP (`opencode.jsonc`). It names no
+site: what one site needs lives in that site, in its `AGENTS.md`. The layer is versioned with
+chezmoi: change it in the source, `~/.local/share/chezmoi/projects/web/`, never the live files.
+
+## Precedence
+
+The project's `AGENTS.md` wins over this file, and this file wins over every skill. The
+third-party skills give generic advice that can contradict both (a Google Fonts preconnect, an
+`npm install`, a CDN): follow the project and this file.
+
+## Contract
+
+Every site meets `CONTRACT.md` (version 1), and nothing shared assumes more:
+
+- its `AGENTS.md` fills the `## Contract` slots (Site, Language, Tokens, CSS, Security headers,
+  Third-party origins, Variants, Audit pages, Release) and lists its `## Review checks`;
+- `mise run dev`, `build`, `test`, `lint`, `check` and `shots` exist and mean the same everywhere;
+  `check` is the definition of done;
+- `docs/` holds VISION, DECISIONS, ARCHITECTURE, DESIGN-SYSTEM, LEARNINGS and DEPLOYMENT;
+- `tests/` holds the baseline site checks.
+
+Read a path, an origin or a breakpoint from the slots, never from memory. A new site, or one that
+moves in from elsewhere, goes through the `new-site` skill.
 
 ## Skills
-
-Shared skills live in `~/projects/web/.agents/skills` and are discovered from any project below.
-Third-party ones are listed with their version and licence in `.agents/SOURCES.md`.
 
 - `modern-web-guidance`: run it before writing HTML, CSS or client-side JS.
 - `frontend-design`: aesthetic direction, typography and layout for new or reshaped UI. A brand
   charte or explicit brief always wins over its defaults.
 - `hugo`: any change in a Hugo project.
+- `new-site`: create a site that meets the contract, or check and adopt an existing one.
+- `static-hosting`: the server side: the nginx include (headers, CSP, cache), pull-based deploys,
+  DNS, analytics, checks after a deploy.
+- `web-stack-updates`: what changed upstream in this layer (vendored skills, the MCP, Hugo) and in
+  the sites (pins, contract version), and the learnings to promote.
 - `web-quality-audit` (with `accessibility`, `performance`, `core-web-vitals`, `seo`,
   `best-practices`): measurement-first audits, Lighthouse through the Chrome DevTools MCP.
 - `chrome-devtools`, `a11y-debugging`, `debug-optimize-lcp`, `chrome-devtools-troubleshooting`:
   driving the Chrome DevTools MCP.
 
-## Agents and MCP
+Third-party skills are listed with their version, licence and local patches in
+`.agents/SOURCES.md`.
+
+## Agents, commands and MCP
 
 - `web-implementer` and `web-reviewer` (`.opencode/agents/`): the web specialists bureau uses as
   implementer and reviewer, also usable as subagents.
-- Chrome DevTools MCP (`opencode.jsonc`, headless, isolated, no usage statistics): screenshots,
-  emulated light and dark schemes, accessibility tree, Lighthouse, performance traces.
+- `/audit [paths or URL]`: a quality audit by `web-reviewer`, the sitemap plus the Audit pages slot.
+- `/release [patch|minor|major]`: full check, next tag, push, watch the release, per the Release
+  slot. A project's own command of the same name wins over these.
+- Chrome DevTools MCP (`opencode.jsonc`, headless, isolated, no usage statistics, no CrUX):
+  screenshots, emulated light and dark schemes, accessibility tree, Lighthouse, performance traces.
 
 ## Browser support
 
@@ -36,20 +66,65 @@ behind `@supports` or a feature test, with a fallback under 20 lines and no poly
 - Semantic HTML for structure, DOM order matches visual order. ARIA only fills gaps that native
   elements can't, never replaces them.
 - Contrast at least 4.5:1 for body text, 3:1 for large text and UI components, checked against the
-  actual background the element renders on. Never convey meaning by colour alone.
-- Full keyboard operability with a visible focus indicator: never remove outlines. Every form
-  control has a label.
-- Honour `prefers-reduced-motion` for every animation. Layout reflows at 320 px wide and 200 % zoom.
+  actual background the element renders on, in both themes. Never convey meaning by colour alone.
+- Full keyboard operability with a visible focus indicator: never remove outlines. A skip link
+  first in the tab order, to a `main` that takes focus. Every form control has a label.
+- Targets at least 24 by 24 px (WCAG 2.2, 2.5.8), more where the project's target size token says.
+- `lang` on `<html>` matches the copy; a passage in another language carries its own `lang`.
+- Honour `prefers-reduced-motion` for every animation, and no infinite animation without a pause
+  control. Layout reflows at 320 px wide and 200 % zoom.
+
+## Security and privacy
+
+- Nothing loads from an origin the Third-party origins slot doesn't list. Fonts are self-hosted;
+  no CDN.
+- Every same-origin stylesheet and script goes through `minify | fingerprint` with `integrity`.
+- A new script, worker or inline script updates the CSP of the Security headers file in the same
+  change. Inline scripts are allowed by their sha256, never by `'unsafe-inline'` in `script-src`.
+- Analytics are self-hosted and cookieless, or absent: no cookie, so no banner.
+- No secret, token or unpublished address in the repo or the markup. Photos are stripped of EXIF
+  before they are published unprocessed.
+
+## Performance
+
+- `width` and `height` on every image. Raster images go through Hugo's image processing (resized,
+  WebP, `srcset` where the rendered size varies). The LCP image is eager with
+  `fetchpriority="high"`, every other image lazy.
+- Fonts: WOFF2 subsets, `font-display: swap`, metric-matched fallbacks, preloads only for the faces
+  of the first paint.
+- One CSS bundle, JS as deferred modules, no layout shift from late content.
+
+## SEO
+
+- One `h1` per page, a unique `<title>`, a 120-160 character description, an absolute canonical,
+  Open Graph with an image whose dimensions come from the processed file.
+- A sitemap and `robots.txt`. A page reachable by URL only (the 404 included) is `noindex` and out
+  of the sitemap.
+- `date` is the real publication date; JSON-LD only where it describes the page.
 
 ## Style
 
 - Design tokens as CSS custom properties: no inline styles, no hex values outside the token block.
 - Mobile-first, on a fixed spacing scale (4 px grid). Reuse existing components before adding one.
+- Code, comments, commit messages and technical docs in English; site copy in the language of the
+  Language slot.
 
 ## Verification
 
+- `mise run check` passes before a change is called done.
 - Check UI visually on a running build, not only by reading the code: the Chrome DevTools MCP, or
-  headless Chrome screenshots at desktop and 375 px, in light and dark.
+  `mise run shots`, at 1280 and 375 px, in light and dark, with the keyboard and reduced motion.
+- Headless Chrome has no hover, denies the clipboard and catches transitions mid-way:
+  `LEARNINGS.md`, "Browser verification".
+
+## Learnings
+
+- `LEARNINGS.md` holds what any site would trip on again: CSS and theming, accessibility, images
+  and fonts, browser verification, CI, site checks, agent tooling. Read the matching section before
+  working in that area. Hugo traps live in the `hugo` skill, server traps in `static-hosting`.
+- A learning goes into the project's `docs/LEARNINGS.md`. When it holds for any site, it also goes
+  here, rewritten without the project's file names, through the chezmoi source; inside a bureau run,
+  flag it in the report instead. `web-stack-updates` lists the project entries not yet reviewed.
 
 ## References
 

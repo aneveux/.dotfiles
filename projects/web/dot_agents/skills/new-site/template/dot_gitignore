@@ -1,0 +1,20 @@
+# Hugo build output
+public/
+resources/_gen/
+.hugo_build.lock
+
+# Python tooling (tests and scripts)
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Environment
+.env
+
+# bureau's decision log, kept local
+/docs/DECISION-LOG.md
+
+# OS
+.DS_Store
+Thumbs.db

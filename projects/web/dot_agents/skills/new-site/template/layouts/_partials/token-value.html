@@ -1,0 +1,9 @@
+{{- /* The value a custom property is declared with in assets/css/tokens.css (its first declaration, whitespace trimmed, comments ignored), or "" when it is not declared there. Expects the token name, for example "--color-bg". Call it with partialCached and the name as the variant. */ -}}
+{{- $tokens := resources.Get "css/tokens.css" }}
+{{- if not $tokens }}{{ errorf "token-value.html: assets/css/tokens.css is missing" }}{{ end }}
+{{- $css := replaceRE `(?s)/\*.*?\*/` "" $tokens.Content }}
+{{- $value := "" }}
+{{- with findRESubmatch (printf `(?:^|[\s;{])%s\s*:\s*([^;]+);` .) $css 1 }}
+  {{- $value = trim (index . 0 1) " \t\n" }}
+{{- end }}
+{{- return $value }}

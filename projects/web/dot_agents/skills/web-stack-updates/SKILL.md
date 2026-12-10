@@ -1,0 +1,75 @@
+---
+name: web-stack-updates
+description: Check the shared web layer (~/projects/web) for upstream updates and spot what changed - the vendored skills (modern-web-guidance, frontend-design, web-quality-skills, the chrome-devtools-mcp skills), the Chrome DevTools MCP pin, Hugo against the hugo skill and the sites' pins, each site's contract version and tool pins - then review the changes and apply them through the chezmoi source. Also lists project learnings worth promoting to the shared LEARNINGS.md. Use when asked to check for updates, refresh, upgrade or audit the web stack, or on a schedule.
+---
+
+# Web stack updates
+
+The layer lives in the chezmoi source `~/.local/share/chezmoi/projects/web/` (`dot_agents/`,
+`dot_opencode/`). Read the live tree, `~/projects/web`, to see what is in use; change the source,
+never the live files. Antoine reviews `chezmoi diff` and runs `chezmoi apply`.
+
+## 1. Report
+
+```bash
+<base directory>/scripts/check.sh              # upstreams, sites, learnings
+<base directory>/scripts/check.sh --projects   # plus `mise outdated` in every site
+```
+
+It prints one row per component (in use, latest, `current`, `behind` or `unknown`), one row per site
+(Hugo pin, contract version), the project learnings newer than the last harvest, and the count of
+what is behind. It changes nothing. `unknown` means a source didn't answer: rerun, or check `gh auth
+status`. `WEB_LAYER=<dir>` points it at another tree (a rendering of the chezmoi source, say).
+
+## 2. Read what changed
+
+Look at every change before taking it: a vendored skill is instructions an agent follows.
+
+| Component | What changed | Look for |
+| --- | --- | --- |
+| modern-web-guidance | `gh api repos/GoogleChrome/modern-web-guidance/contents/skills/modern-web-guidance/SKILL.md --jq .content \| base64 -d \| diff <local> -` | A new `--skill-version`, changed commands or permissions advice. The CLI runs `@latest` by choice: its guides change without a skill update |
+| frontend-design | `gh api 'repos/anthropics/skills/commits?path=skills/frontend-design'`, then the file at the new commit | Advice that would now clash with the layer's `AGENTS.md` (fonts from a CDN, a framework) |
+| web-quality-skills | `gh api repos/addyosmani/web-quality-skills/compare/<old>...main --jq '.files[].filename'`, then the tarball at the new commit, `diff -r` against the six skills | New skills, renamed files, tools that need npm |
+| chrome-devtools-mcp | `gh api 'repos/ChromeDevTools/chrome-devtools-mcp/releases?per_page=10' --jq '.[] \| "### \(.tag_name)\n\(.body)"'`; unpack the new tarball (`SOURCES.md`) and `diff -r package/skills` against the four skills | Removed or renamed CLI flags (grep the package for each flag `opencode.jsonc` passes), new tools, privacy defaults, new skills in `package/skills/` |
+| Hugo | `gh api 'repos/gohugoio/hugo/releases?per_page=20' --jq '.[] \| "### \(.tag_name)\n\(.body)"'` since the skill's version | Deprecations, removals, changed defaults: what the `hugo` skill and the sites' templates rely on |
+| Contract | The changelog at the end of `~/projects/web/CONTRACT.md` | What a site on an older version misses |
+
+## 3. Apply
+
+- A vendored group updates whole, from one tag or commit, as `SOURCES.md` says: replace the files
+  in `dot_agents/skills/`, keep each `LICENSE.txt`, re-apply every patch of `SOURCES.md` "Local
+  patches" (drop it if upstream fixed it), then update the version cell. Leave the `commit` cell
+  format alone: `check.sh` parses it.
+- The chrome-devtools-mcp skills and the MCP pin move together. Policies deny edits to any
+  `opencode.jsonc`, the source included: write the updated file to
+  `~/.opencode/plan/web/opencode.jsonc` and tell Antoine to copy it to
+  `~/.local/share/chezmoi/projects/web/opencode.jsonc` before applying.
+- Hugo: the `hugo` skill names the version it was checked against and keeps its own upgrade
+  reference. Update them from the release notes, checking each new claim against the binary or the
+  docs, never from memory. A site's pin is that site's change: bump it in its `mise.toml`
+  (`mise upgrade --bump hugo`), run `mise run check`, fix the deprecations, record it in its
+  `docs/LEARNINGS.md` when something broke.
+- Tools pinned in a site (`--projects`): the same, one site at a time, `mise run check` after
+  each bump.
+- A site behind the contract, or without one: the `new-site` skill's adopt flow
+  (`contract-check.sh`) lists what it misses; each gap is a change in that site.
+- After any change to a skill or an agent: render the source to a scratch tree and rerun
+  `check.sh` against it (`WEB_LAYER=`), and say what waits for `chezmoi apply`.
+
+## 4. Harvest learnings
+
+`check.sh` counts, per site, the `docs/LEARNINGS.md` entries dated after the `Harvested up to:`
+line of `~/projects/web/LEARNINGS.md`. Read each one: an entry that holds for any site (a CSS
+trap, a browser verification quirk, a CI or agent tooling lesson) is rewritten without the
+project's file names and added under the right heading, `- YYYY-MM-DD (site) | ...`. Hugo traps go
+to the `hugo` skill, server traps to `static-hosting`. Then move `Harvested up to:` to the newest
+date reviewed. The project keeps its own entry.
+
+## 5. Report back
+
+A table: component, from, to, what changed in one line, applied or proposed. Then what waits for
+Antoine (`chezmoi apply`, a draft in `~/.opencode/plan/web/`, a site's bump), and what you didn't
+check.
+
+To run this on a schedule, an automation job that loads this skill monthly and reports is enough:
+`check.sh` needs no state.

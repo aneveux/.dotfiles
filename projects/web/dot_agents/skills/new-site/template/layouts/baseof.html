@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  {{- partial "head.html" . }}
+  {{- block "head" . }}{{ end }}
+</head>
+<body>
+  {{- partial "header.html" . }}
+  {{- block "main" . }}{{ end }}
+  {{- partial "footer.html" . }}
+  {{- partial "scripts.html" . }}
+</body>
+</html>

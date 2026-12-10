@@ -1,0 +1,9 @@
+[Unit]
+Description=Deploy the latest __DOMAIN__ release from GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/default/__SLUG__-deploy
+ExecStart=/opt/__SLUG__/deploy-pull.sh

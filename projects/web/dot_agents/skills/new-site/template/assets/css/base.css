@@ -1,0 +1,165 @@
+/* Base: element defaults on the tokens. Selectors sit in :where(), so any component overrides them,
+ * and block elements carry no margin of their own: the flow rules below space siblings only, so
+ * nothing leaks past the padding of a section. */
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-text);
+    line-height: var(--leading-body);
+    overflow-wrap: break-word;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-size: var(--step-0);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, blockquote, figure, pre, table, hr, address) {
+    margin: 0;
+  }
+
+  /* Flow: space between siblings, more before a heading. */
+  * + :where(p, ul, ol, dl, blockquote, figure, pre, table, hr, address, details) {
+    margin-block-start: var(--space-4);
+  }
+
+  * + :where(h2, h3, h4, h5, h6) {
+    margin-block-start: var(--space-10);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) + * {
+    margin-block-start: var(--space-4);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  :where(h1) {
+    font-size: var(--step-4);
+  }
+
+  :where(h2) {
+    font-size: var(--step-3);
+  }
+
+  :where(h3) {
+    font-size: var(--step-2);
+  }
+
+  :where(h4) {
+    font-size: var(--step-1);
+  }
+
+  :where(h5, h6) {
+    font-size: var(--step-0);
+    line-height: var(--leading-snug);
+  }
+
+  :where(p, li, dd, blockquote, figcaption) {
+    max-inline-size: var(--measure);
+  }
+
+  /* Not Baseline (Firefox lacks it): without it, paragraphs wrap the usual way. */
+  @supports (text-wrap: pretty) {
+    :where(p, li, dd, blockquote, figcaption) {
+      text-wrap: pretty;
+    }
+  }
+
+  :where(strong, b) {
+    font-weight: var(--weight-bold);
+  }
+
+  :where(small) {
+    font-size: var(--step--1);
+  }
+
+  :where(code, kbd, samp, pre) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  :where(a) {
+    color: var(--color-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--underline-thickness);
+    text-underline-offset: var(--underline-offset);
+  }
+
+  :where(a):hover {
+    text-decoration-thickness: var(--underline-thickness-hover);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(a) {
+      transition: text-decoration-thickness var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  /* Lists with a class are components and bring their own layout; lists in running text keep their
+     markers. */
+  :where(ul[class], ol[class]) {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  :where(ul:not([class]), ol:not([class])) {
+    padding-inline-start: var(--space-6);
+  }
+
+  :where(li)::marker {
+    color: var(--color-text-muted);
+  }
+
+  :where(table) {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(blockquote) {
+    padding-inline-start: var(--space-6);
+    border-inline-start: var(--border-thick) solid var(--color-rule);
+  }
+
+  :where(hr) {
+    border: 0;
+    border-block-start: var(--border-thin) solid var(--color-rule);
+  }
+
+  :where(img, picture, video, canvas, svg) {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  :where(img, video) {
+    block-size: auto;
+  }
+
+  :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+
+  :where(:focus-visible) {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}

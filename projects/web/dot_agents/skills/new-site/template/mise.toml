@@ -1,0 +1,69 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+# Tools and tasks for __DOMAIN__. The same pins run locally, in CI (jdx/mise-action) and under
+# bureau. Bump them with `mise outdated` then `mise upgrade --bump`.
+
+[tools]
+hugo = "0.171.0"
+python = "3.15.2"
+uv = "0.13.13"
+ruff = "0.17.6"
+biome = "2.6.10"
+lychee = "0.24.2"
+shellcheck = "0.12.0"
+actionlint = "1.7.12"
+zizmor = "1.33.1"
+
+[env]
+# uv uses the interpreter pinned above instead of downloading its own.
+UV_PYTHON_DOWNLOADS = "never"
+
+[tasks.dev]
+description = "Serve the site with drafts on http://127.0.0.1:1313, rendered outside public/"
+# hugo server renders to disk: its own directory keeps a production build or a check run from
+# wiping the pages it serves.
+run = "hugo server --buildDrafts --bind 127.0.0.1 --port 1313 --destination /tmp/opencode/__SLUG__-dev"
+
+[tasks.build]
+description = "Production build into public/, failing on any warning"
+run = "hugo build --minify --environment production --cleanDestinationDir --panicOnWarning --printPathWarnings"
+
+[tasks.test]
+description = "Site checks on the built output (pytest)"
+run = "uv run pytest"
+
+[tasks."lint:python"]
+description = "Lint and format check of tests/ and scripts/"
+run = ["ruff check", "ruff format --check"]
+
+[tasks."lint:web"]
+description = "Lint and format check of assets/ CSS and JS"
+run = "biome ci"
+
+[tasks."lint:shell"]
+description = "Lint the shell scripts"
+run = "find scripts vps -name '*.sh' -exec shellcheck {} +"
+
+[tasks."lint:workflows"]
+description = "Lint and audit the GitHub workflows"
+run = ["actionlint", "zizmor --offline .github"]
+
+[tasks.lint]
+description = "Every linter"
+depends = ["lint:*"]
+
+[tasks.links]
+description = "Check every internal link and asset of the production build"
+depends = ["build"]
+run = "lychee --offline --no-progress --root-dir {{config_root}}/public 'public/**/*.html'"
+
+[tasks.check]
+description = "Everything CI runs: lint, tests, production build and links"
+depends = ["lint", "test", "links"]
+
+[tasks.shots]
+description = "Screenshots at 1280 and 375 px, light and dark: mise run shots -- / /about/"
+run = "uv run scripts/shots.py"
+
+[tasks.clean]
+description = "Remove the build output and Hugo's resource cache"
+run = "rm -rf public resources/_gen"

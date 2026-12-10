@@ -1,0 +1,34 @@
+/* Layout: the page shell, the container and sections. */
+
+@layer layout {
+  /* Page shell: the footer stays at the bottom of short pages. */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
+  }
+
+  :where(body > main) {
+    flex-grow: 1;
+  }
+
+  .container {
+    inline-size: min(100% - 2 * var(--gutter), var(--width-content));
+    margin-inline: auto;
+  }
+
+  /* Sections: the vertical rhythm is the section's padding and nothing else. Two plain sections in
+     a row share one gap. Specificity (0,2,0), above .section's own padding: a :where() on both
+     sides would lose to it. */
+  .section {
+    padding-block: var(--space-section);
+  }
+
+  .section:where(:not(.section--alt)) + .section:where(:not(.section--alt)) {
+    padding-block-start: 0;
+  }
+
+  .section--alt {
+    background-color: var(--color-surface);
+  }
+}

@@ -1,0 +1,5 @@
+{{- $main := resources.Get "js/main.js" }}
+{{- if not $main }}{{ errorf "scripts.html: assets/js/main.js is missing" }}{{ end }}
+{{- with $main | minify | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}

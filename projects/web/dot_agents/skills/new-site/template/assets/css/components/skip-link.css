@@ -1,0 +1,33 @@
+/* Skip link: the first child of the site header (_partials/header.html), off screen until it
+ * receives focus, then pinned to the top left of the viewport as an accent pill. */
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: var(--z-skip-link);
+    /* Forced colours drop the background: the transparent border keeps the pill's shape, its width
+       taken off the padding. */
+    padding: calc(var(--space-2) - var(--border-thin)) calc(var(--space-4) - var(--border-thin));
+    border: var(--border-thin) solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+  }
+
+  /* .visually-hidden (utilities.css) while it does not hold the focus: a utility class could not
+     let it show on focus. */
+  .skip-link:not(:focus) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -1,155 +1,107 @@
 ---
 name: hugo
-description: Hugo static site work. Use for any change to layouts/, content/, assets/, data/, archetypes/, static/ or hugo.toml in a Hugo project, for template lookup and partials, output formats, cascade, front matter, Hugo Pipes (minify, fingerprint, SRI), builds and Hugo version upgrades. Load modern-web-guidance as well for the HTML/CSS/JS inside templates.
+description: Hugo static sites. Use for any change to layouts/, content/, assets/, data/, i18n/, archetypes/, static/, themes/ or hugo.toml in a Hugo project, and for template lookup, partials, shortcodes, render hooks, front matter, cascade, URLs, menus, taxonomies, multilingual, module mounts, output formats, Hugo Pipes (css.Build, js.Build, minify, fingerprint, SRI), image processing, the built-in search, builds, debugging a build, and Hugo version upgrades. Load modern-web-guidance as well for the HTML/CSS/JS inside templates.
 ---
 
 # Hugo
 
-Facts below were checked against Hugo v0.171.0 (December 2026). Run `hugo version` first. If the
-installed or pinned version is newer, read the release notes since v0.171.0 before relying on
-anything here: `gh api 'repos/gohugoio/hugo/releases?per_page=20' --jq '.[] | "### \(.tag_name)\n\(.body)"'`.
+Checked against the Hugo v0.172.0 binary, with scratch builds, and the gohugo.io docs of
+2026-12-10.
 
-Docs: https://gohugo.io/documentation/ (always the latest release). Lookup order:
-https://gohugo.io/templates/lookup-order/. Functions: https://gohugo.io/functions/.
+## Version first
 
-## Project structure
+- Run `hugo version` in the project directory: a mise pin there wins over the global binary.
+- Newer than v0.172.0: read the release notes since v0.172.0 before relying on this skill:
+  `gh api 'repos/gohugoio/hugo/releases?per_page=20' --jq '.[] | "### \(.tag_name)\n\(.body)"'`.
+- Older: anything marked (v0.1xx+) doesn't exist on that pin yet, and
+  `references/upgrade-and-cli.md` lists what changed after it. Write for the pinned version and
+  propose a bump rather than use a newer construct.
+- Your training data lags Hugo by dozens of releases, and names from memory are often gone:
+  `.Site.Data`, `getJSON`, `resources.ToCSS`, `_build`, `cascade._target` and `.Exif` now fail the
+  build, `paginate` is ignored without a word, `_default/single.html` is the legacy layout. Check a
+  function, method or config key in the docs before using it.
 
-- `content/` Markdown and page bundles, `layouts/` templates, `assets/` files processed by Hugo
-  Pipes, `static/` copied verbatim, `data/` structured data, `archetypes/` skeletons for `hugo new`,
-  `i18n/` translations. Config is a root `hugo.toml`, or `config/_default/` when split per environment.
-- Never hand-edit `public/` or `resources/`: both are regenerated.
-- To override a theme or module file, copy it to the same relative path in the project.
+## Docs, for anything this skill doesn't settle
 
-## Template system (v0.146+)
+`<base directory>/scripts/docs.sh` (the base directory is printed when the skill loads) prints the
+path of a local mirror of the gohugo.io source, gohugoio/hugoDocs, refreshed daily (6 MB). Grep it
+instead of guessing:
 
-Use this layout for new code:
-
-```text
-layouts/
-├── baseof.html        base template (blocks)
-├── home.html          home page
-├── page.html          regular pages
-├── section.html       section list pages
-├── all.html           fallback for every kind
-├── <section>/page.html, <section>/section.html
-├── <layout>.html      pages with `layout: <layout>` in front matter
-├── page.<layout>.html regular pages only, with that layout
-├── _partials/         must sit at the root of layouts/
-├── _shortcodes/       any level
-└── _markup/           render hooks (render-link.html, render-image.html...), any level
-```
-
-- Identifiers in a file name, by priority: custom layout, page kind, standard layout (single/list),
-  output format, `all`, language, media type. The directory (page path or `type`) ranks last.
-- Use hyphens, never dots, inside a layout or partial name: a dot separates identifiers.
-- Output formats: `<kind>.<format>.<suffix>`, e.g. `page.reader.html`, `home.rss.xml`.
-- Partials ignore kind, path, language and output format. `{{ partial "./item.html" . }}` resolves
-  relative to the calling partial (v0.167+).
-- The legacy layout (`_default/single.html`, `_default/list.html`, `index.html`, `partials/`) still
-  builds on v0.171.0 without warnings. Don't mix both styles in one project.
-
-## Recent changes that bite
-
-| Since | Change |
+| Path under the mirror | Holds |
 | --- | --- |
-| v0.171 | `strings.Truncate` (`truncate`) returns a `string` for string input: no more HTML escaping in plain-text outputs. |
-| v0.171 | The embedded link and image render hooks default to `fallback` everywhere (`auto` is an alias). Set `renderHooks.{link,image}.useEmbedded = "never"` to disable them. |
-| v0.171 | `hugo.IsExtended` is deprecated and always true. `robots.txt`, sitemap and sitemap index templates are selected by output format only (`all.txt` no longer renders `robots.txt`). |
-| v0.171 | `images.Meta` writes copyright, creator, title, description and date as EXIF/XMP into processed images. `--printPathWarnings` also reports aliases that overwrite pages. `#` is stripped from published file names. |
-| v0.170 | The extended edition is gone (LibSass removed). One binary. Drop `extended: true` in CI. Aliases for the old `hugo_extended_*` archives are temporary. |
-| v0.169 | `.Params.title`, `.Params.date`, `.Params.description` and other reserved fields are deprecated: use `.Title`, `.Date`, `.Description`, `.Draft`, `.Lastmod`, `.Layout`, `.Weight`, `.RawSummary`. Custom fields stay in `.Params`. |
-| v0.169 | `plainify` and `emojify` return a `string` unless the input is `template.HTML`. |
-| v0.167 | `build.cleanDestinationDir` (with `keepFiles`/`keepDirs`) replaces the root `cleanDestinationDir` key; the `--cleanDestinationDir` flag maps to it. `.git` in the publish dir is kept. |
-| v0.167 | `eq`, `in`, `where` compare numbers exactly: `eq 1 1.0` is true. Default `baseURL` is `https://example.org/`, always set it. |
-| v0.164 | `resources.PostProcess` is deprecated in favour of `templates.Defer`. |
-| v0.163 | `.IsNode` is deprecated, use `.IsBranch`. |
-| v0.158 | `languageCode` -> `locale`, `.Site.LanguageCode` -> `.Site.Language.Locale`. |
-| v0.156 | `site.Data` -> `hugo.Data`, `.Site.Sites` -> `hugo.Sites`, `cascade._target` -> `cascade.target`. |
-| v0.155 | Alias paths starting with `/` are site-relative. |
-| v0.145 | The `_build` front matter key is removed, use `build`. |
+| `content/en/functions/<namespace>/<Name>.md` | every template function (`css/Build.md`, `collections/Where.md`) |
+| `content/en/methods/<type>/<Name>.md` | page, site, pages, resource, menu, shortcode methods |
+| `content/en/configuration/<key>.md` | every config section, with defaults |
+| `content/en/templates/`, `render-hooks/`, `content-management/`, `hugo-pipes/` | guides |
+| `content/en/quick-reference/glossary/` | exact meaning of terms (page kind, sites matrix, ...) |
+| `content/en/troubleshooting/` | deprecation policy, logging, inspection, performance, audit |
+| `data/docs.yaml` | generated from the binary: config defaults, function signatures, media types, output formats |
 
-## Dev loop and builds
+- `{{< new-in 0.167.0 >}}` and `deprecated-in` markers in a page give the release.
+- The docs are wrong in places: the lookup-order table (see `references/templates.md`), `#` in
+  file names, deprecations that now fail the build. When it matters, the binary decides.
+- The project's real state beats any doc: `hugo config --format json` (effective config, defaults
+  included), `hugo config mounts`, `hugo list all` (CSV of every page with its kind, dates, draft
+  state and permalink).
+- Without a shell (read-only reviewers): read `https://gohugo.io/<same path, lowercased, no .md>/`.
+- Lookup order, escaping and precedence questions are settled fastest by a scratch project:
+  `hugo new project /tmp/opencode/hugo-scratch`, three files, `hugo build`, read `public/`. Print
+  `{{ templates.Current.Name }}` to see which template rendered.
 
-- `hugo server` serves on :1313 with LiveReload. `-D`, `-F`, `-E` include drafts, future and expired
-  content: preview only, never in production.
-- Production: `hugo --minify --environment production --cleanDestinationDir`. Without the clean
-  flag, `public/` keeps stale files from earlier builds (drafts, deleted pages).
-- Useful checks: `--printPathWarnings` (duplicate target paths), `--printUnusedTemplates`,
-  `--panicOnWarning` (CI gate), `--logLevel info` (shows deprecations early).
-- Build into a scratch dir to inspect output without touching the project:
-  `hugo --minify --destination /tmp/opencode/<name>-public`.
+## References
 
-## Content authoring
+Read the one that matches the work before writing code. Each is dense and assumes this file.
 
-- The front matter delimiter picks the format: `---` YAML, `+++` TOML. One format per project.
-- Dates must parse (`2026-06-29` or RFC 3339). `.Date` feeds RSS, sitemap and JSON-LD: it must be the
-  real publication date. Keep display labels (`date_label: "Juin 2026"`) in a separate field.
-- Reserved names (`type`, `layout`, `title`...) can't hold custom data. Put custom fields under
-  `params:` when they risk a clash.
-- Leaf bundle `index.md` = a page that owns its resources. Branch bundle `_index.md` = section, home,
-  taxonomy. File names become URL slugs.
-- Goldmark drops raw HTML unless `markup.goldmark.renderer.unsafe = true`. Only enable it when every
-  author is trusted and content goes through review.
-- Shortcodes are called from content (`{{< name >}}`), partials from templates. Don't mix them.
-- Markdown in front matter (an italic species name in a title) needs `| markdownify` in templates.
-  For attributes, meta tags and analytics properties use `| markdownify | plainify | truncate N`.
+| File | Read for |
+| --- | --- |
+| `references/templates.md` | layouts and the real lookup rules, base templates, partials, shortcodes, render hooks, embedded templates, Go template gotchas, page and collection methods, template debugging |
+| `references/content-config.md` | bundles and resources, front matter, dates, cascade, URLs and aliases, menus, taxonomies, pagination, content adapters, multilingual and the sites matrix, `hugo.toml`, mounts, output formats, markup, security, built-in search |
+| `references/assets.md` | resources, `css.Build`, `js.Build` and ES modules, Sass, PostCSS, minify, fingerprint and SRI, `GetRemote`, image processing, responsive images, highlighting styles, caches |
+| `references/upgrade-and-cli.md` | how each deprecation fails today, every breaking change since v0.146, the upgrade procedure, CLI flags and defaults, CI, deploy, troubleshooting, performance |
 
-## Config patterns
+## Rules that always apply
 
-- Clean URLs for a secondary HTML output format:
+- Never hand-edit `public/` or `resources/`: both are regenerated. Override a theme or module file
+  by copying it to the same relative path in the project.
+- Current template layout (v0.146+): `layouts/home.html`, `page.html`, `section.html`,
+  `baseof.html`, `_partials/`, `_shortcodes/`, `_markup/`. Don't add legacy names
+  (`_default/single.html`, `partials/`) to a project on the new layout, or mix the two.
+- Current names: `.Title`, `.Date`, `.Description` and the other page methods, never
+  `.Params.<reserved>` or `.Param "description"` (v0.169); `hugo.Data`, `hugo.Sites` (v0.156);
+  `.IsBranch` (v0.163); `locale`, `site.Language.Name` and `.Locale` (v0.158); `cascade.target`;
+  `build` in front matter; `.Meta` on images; `[pagination] pagerSize`.
+- Guard a feature on the data it needs (`{{ with .Params.pdf }}`), never on
+  `.OutputFormats.Get "X"`: a cascade that adds the format makes it non-nil on every target page.
+- A front matter field read in several templates: grep the templates and the content for its exact
+  name (`number` vs `numero` breaks silently).
+- Fixing one template: grep its siblings and its output-format variants (`page.html` and
+  `page.reader.html`, `home.html` and `home.rss.xml`) for the same pattern.
+- Declaring any `[[module.mounts]]` drops the default mount of that component: list `assets` (or
+  `content`, `static`...) again next to the new one.
+- Templates are trusted, content is not. Turn on `markup.goldmark.renderer.unsafe` or widen
+  `security.allowContent` only when every author is trusted and content goes through review.
+- CSS and JS go through Hugo Pipes with `fingerprint` and an `integrity` attribute. Minifying and
+  fingerprinting an ES module that imports another breaks the import: bundle with `js.Build`
+  (`references/assets.md`).
 
-  ```toml
-  [outputFormats.Reader]
-    mediaType = "text/html"
-    baseName = "index"
-    path = "lire"
-    isHTML = true
-    notAlternative = true
-  ```
+## Build and verify
 
-  `path` is root-relative: pages land at `/lire/<section>/<slug>/`, not `/<section>/<slug>/lire/`.
-  The nested form needs a real sub-page or a server rewrite.
-- Apply outputs or sitemap settings to a whole section with `[[cascade]]` and `[cascade.target]`
-  (`path = "/numeros/**"`, `kind = "page"`).
-- Hidden page, reachable by URL only: `build: { list: never, render: always }`,
-  `sitemap: { disable: true }`, plus a `robots: "noindex, nofollow"` param read in the head partial.
-- `disableKinds = ['taxonomy', 'term']` when the site has no tags.
-
-## Template gotchas
-
-- A cascade that adds an output format makes `.OutputFormats.Get "X"` non-nil on every targeted page.
-  Never use it as a truthiness guard. Guard on the data the feature needs (`{{ with .Params.pdf }}`).
-- `.Site.RegularPages` holds every regular page of every section. Filter:
-  `where site.RegularPages "Section" "numeros"`.
-- Section `_index.md` pages also match `eq .Section "x"`. Add `.IsPage` when only regular pages qualify.
-- When a front matter field is read in several templates, grep both the templates and the content
-  for its exact name. A `numero` vs `number` mismatch breaks silently.
-- Parameterized partials: pass a dict and include the root context,
-  `{{ partial "btn.html" (dict "page" . "label" "Lire" "root" $) }}`.
-- `jsonify` in a `data-*` attribute escapes `"` as `&#34;`. Single-quote the attribute; `JSON.parse`
-  on the attribute value works since the browser unescapes it.
-- A standalone template (one that doesn't extend `baseof.html`) must bring its own head: meta robots,
-  early theme script, CSS links, analytics.
-- When a fix targets one template, grep sibling templates and output-format variants for the same
-  pattern before calling it done.
-
-## Hugo Pipes
-
-```go-html-template
-{{ $css := resources.Get "css/main.css" | minify | fingerprint }}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-{{ $js := resources.Get "js/main.js" | minify | fingerprint }}
-<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
-```
-
-- Fingerprinted files are named `main.min.<64 hex>.css`. Match `\.min\.[a-f0-9]{64}\.` when grepping
-  `public/`, and give these files an immutable cache header on the server.
-- Vendored libraries go in `assets/js/vendor/` and get the same pipeline, so they get SRI too.
-
-## Inspecting rendered output
-
-- The minifier strips attribute quotes when it can (`class=card`, `data-n=61`). Don't grep `public/`
-  for the quoted form.
-- Verify the page in a browser, not only the HTML:
-  `google-chrome --headless=new --window-size=1280,900 --screenshot=/tmp/opencode/shot.png http://localhost:1313/`
-  (repeat at 375 px wide for mobile).
+- Production: `hugo build --minify --environment production --cleanDestinationDir --panicOnWarning
+  --printPathWarnings`. Without `--cleanDestinationDir`, `public/` keeps stale files from earlier
+  builds (drafts, deleted pages). A missing template only warns and drops the page:
+  `--panicOnWarning` turns that into a failure.
+- Hugo logs a deprecation at INFO for three minor releases, then WARN for twelve, then fails the
+  build. Logs go to stderr: after a template or config change, and before calling an upgrade done,
+  run `hugo build --logLevel info 2>&1 | rg -i deprecated`.
+- `hugo server` writes to `public/` by default, the directory a production build or a check run
+  cleans. Give it its own: `hugo server --destination /tmp/opencode/<name>-dev` (or
+  `--renderToMemory`). Restart it after creating a file under `assets/` that a template already
+  looked up, and before trusting a stale-looking bundle or a 404.
+- `-D`, `-F`, `-E` include drafts, future and expired content: preview only, never production.
+- Inspect output without touching the project:
+  `hugo build --minify --destination /tmp/opencode/<name>-public`. The minifier strips attribute
+  quotes (`class=card`, `data-n=61`): don't grep `public/` for the quoted form. Fingerprinted names
+  match `\.[a-f0-9]{64}\.` (with `.min` only when piped through `minify`).
+- Look at the rendered page, not only the HTML: the Chrome DevTools MCP, or
+  `google-chrome --headless=new --window-size=1280,900 --screenshot=/tmp/opencode/shot.png <url>`,
+  at 1280 and 375 px wide, light and dark.

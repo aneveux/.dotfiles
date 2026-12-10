@@ -1,0 +1,13 @@
+/* Site footer (_partials/footer.html): a surface band that closes every page. */
+
+@layer components {
+  .site-footer {
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .site-footer__inner {
+    padding-block: var(--space-8);
+  }
+}

@@ -1,0 +1,16 @@
+baseURL = 'https://__DOMAIN__/'
+locale = '__LANG__'
+defaultContentLanguage = '__LANG__'
+title = "__SITE_NAME__"
+disableHugoGeneratorInject = true
+disableKinds = ['taxonomy', 'term']
+enableRobotsTXT = true
+
+# No RSS feed until the site has dated content to syndicate.
+[outputs]
+  home = ['HTML']
+  section = ['HTML']
+
+[params]
+  # The description of every page that sets none of its own: 120 to 160 characters (test_pages.py).
+  description = "__DESCRIPTION__"

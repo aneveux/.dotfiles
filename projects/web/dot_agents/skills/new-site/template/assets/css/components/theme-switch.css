@@ -1,0 +1,77 @@
+/* Theme switch (.theme-switch in _partials/header.html): a button with role="switch", whose
+ * aria-checked main.js keeps in step with the theme (checked when dark). It ships hidden and
+ * main.js reveals it: without script the site follows the system. The label stays visible; __track
+ * is a square thumb that sits at the end while aria-checked is true, so position, not colour,
+ * carries the state. */
+
+@layer components {
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--size-target);
+    min-inline-size: var(--size-target);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-2);
+    /* The padding reaches past the label and the track for the target size; the margin gives it back,
+       so they line up with the content edge. */
+    margin-inline: calc(-1 * var(--space-2));
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: var(--step--1);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    text-decoration-thickness: var(--underline-thickness);
+    text-underline-offset: var(--underline-offset);
+    cursor: pointer;
+  }
+
+  /* display above would show the button before main.js removes hidden. */
+  .theme-switch[hidden] {
+    display: none;
+  }
+
+  .theme-switch:hover .theme-switch__label {
+    text-decoration-line: underline;
+  }
+
+  .theme-switch__track {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    inline-size: var(--space-10);
+    block-size: var(--space-6);
+    padding: var(--border-thick);
+    border: var(--border-thick) solid currentColor;
+    border-radius: var(--radius-sm);
+  }
+
+  .theme-switch__track::after {
+    content: "";
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    border-radius: var(--radius-xs);
+    background-color: currentColor;
+  }
+
+  .theme-switch[aria-checked="true"] .theme-switch__track::after {
+    translate: var(--space-4) 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-switch__track::after {
+      transition: translate var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  /* Forced colours repaint backgrounds as Canvas, which would hide the thumb: keep it in the text's
+     system colour, so on and off still differ by its position. */
+  @media (forced-colors: active) {
+    .theme-switch__track::after {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}

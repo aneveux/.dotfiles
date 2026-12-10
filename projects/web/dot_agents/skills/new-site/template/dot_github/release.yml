@@ -1,0 +1,18 @@
+changelog:
+  exclude:
+    labels: [skip-changelog]
+  categories:
+    - title: Content
+      labels: [content]
+    - title: Design and accessibility
+      labels: [design, a11y]
+    - title: Site
+      labels: [plumbing, seo]
+    - title: Hosting
+      labels: [infra]
+    - title: Fixes
+      labels: [bug]
+    - title: Tooling
+      labels: [tooling, dependencies, docs]
+    - title: Other changes
+      labels: ["*"]

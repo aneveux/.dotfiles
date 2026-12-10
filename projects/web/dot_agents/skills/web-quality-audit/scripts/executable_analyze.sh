@@ -37,7 +37,7 @@ analyze_html() {
 
   grep -qi "<!doctype html>"     "$file" || ISSUES+=("$file:0: Missing HTML5 doctype")
   grep -qi 'charset.*utf-8'      "$file" || WARNINGS+=("$file:0: Missing or non-UTF-8 charset")
-  grep -qi 'name="viewport"'     "$file" || ISSUES+=("$file:0: Missing viewport meta tag")
+  grep -qiE "name=[\"']?viewport" "$file" || ISSUES+=("$file:0: Missing viewport meta tag")
   grep -qi '<html[^>]*lang='     "$file" || ISSUES+=("$file:0: Missing lang attribute on <html>")
   grep -qi '<title>'             "$file" || ISSUES+=("$file:0: Missing <title> tag")
 

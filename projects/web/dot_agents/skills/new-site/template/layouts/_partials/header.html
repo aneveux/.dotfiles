@@ -1,0 +1,20 @@
+{{- /* Site header: the skip link (its first child, so the first link of the page), the site title, the main menu and the theme switch (components/site-header.css, theme-switch.css). The switch stays hidden until main.js runs: without script the site follows the system's scheme. */ -}}
+<header class="site-header">
+  <a href="#main-content" class="skip-link">{{ i18n "skip_link" }}</a>
+  <div class="container site-header__bar">
+    <a href="{{ site.Home.RelPermalink }}" class="site-header__title"{{ if .IsHome }} aria-current="page"{{ end }}>{{ site.Title }}</a>
+    {{- with site.Menus.main }}
+    <nav class="site-header__nav" aria-label="{{ i18n "main_nav" }}">
+      <ul class="site-header__menu">
+        {{- range . }}
+        <li><a href="{{ .URL }}" class="site-header__link"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+        {{- end }}
+      </ul>
+    </nav>
+    {{- end }}
+    <button type="button" class="theme-switch" role="switch" aria-checked="false" hidden>
+      <span class="theme-switch__label">{{ i18n "theme_switch" }}</span>
+      <span class="theme-switch__track"></span>
+    </button>
+  </div>
+</header>
