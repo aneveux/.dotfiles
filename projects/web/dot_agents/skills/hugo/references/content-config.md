@@ -59,7 +59,9 @@ and merging, mounts, output formats, markup, security and built-in search, for H
   `publishResources = false` (a resource is published only when a template calls its
   `Permalink`, `RelPermalink` or `Publish`).
 - Unlisted page reachable by URL: `build: {list: never}`, `sitemap: {disable: true}` (also
-  `changefreq`, `priority`) and a `params.robots: noindex` the head partial reads.
+  `changefreq`, `priority`) and a `params.robots: noindex` the head partial reads. On v0.172,
+  `list: never` alone already keeps the page out of the sitemap (checked); `sitemap.disable` is what
+  takes a listed page out.
 
 ### Cascade
 

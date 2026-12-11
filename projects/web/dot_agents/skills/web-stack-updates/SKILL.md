@@ -1,6 +1,6 @@
 ---
 name: web-stack-updates
-description: Check the shared web layer (~/projects/web) for upstream updates and spot what changed (the vendored skills (modern-web-guidance, frontend-design, web-quality-skills, the chrome-devtools-mcp skills), the Chrome DevTools MCP pin, Hugo against the hugo skill and the sites' pins, the new-site starter's tool pins, the antoine-design upstreams (Geist and Departure Mono releases, the Catppuccin palette, its scripts' Python pins), the starter's action pins, each site's contract version and tool pins), then review the changes and apply them through the chezmoi source. Also lists project learnings worth promoting to the shared LEARNINGS.md. Use when asked to check for updates, refresh, upgrade or audit the web stack, or on a schedule.
+description: Check the shared web layer (~/projects/web) for upstream updates and spot what changed (the vendored skills (modern-web-guidance, frontend-design, web-quality-skills, the chrome-devtools-mcp skills), the Chrome DevTools MCP pin, Hugo against the hugo skill and the sites' pins, the new-site starter's tool pins, the antoine-design upstreams (Geist and Departure Mono releases, the Catppuccin palette, its scripts' Python pins), the starter's action and mise pins, each site's contract version and tool pins), then review the changes and apply them through the chezmoi source. Also lists project learnings worth promoting to the shared LEARNINGS.md. Use when asked to check for updates, refresh, upgrade or audit the web stack, or on a schedule.
 ---
 
 # Web stack updates
@@ -24,8 +24,8 @@ only `diff`, `status`, `cat`, `managed` and `source-path`.
 It prints one row per component (in use, latest, `current`, `behind` or `unknown`): the vendored
 skills, the MCP, the `hugo` skill, the antoine-design upstreams from `SOURCES.md` ("Third-party
 material", latest GitHub release, prereleases left out) and its scripts' PEP 723 pins against
-PyPI, the `new-site` starter's tool pins against `mise latest` and its workflows' action pins
-against each action's latest release. Then one row per site (Hugo pin, contract version; a
+PyPI, the `new-site` starter's tool pins against `mise latest`, its workflows' action pins against
+each action's latest release and the mise they install against mise's. Then one row per site (Hugo pin, contract version; a
 directory with a Hugo config or an agent file but no `AGENTS.md` shows as without a contract) and
 one for the starter (its Hugo pin and the contract version of its `AGENTS.template.md`), the project
 learnings newer than the last harvest, and the count of what is behind. It changes nothing.
@@ -74,7 +74,10 @@ Look at every change before taking it: a vendored skill is instructions an agent
 - The starter's tool pins: bump them in `new-site/template/mise.toml` and the same tools in
   `antoine-design/mise.toml` together (`check.sh` reports a mismatch), then scaffold a site from a
   fresh `render.sh` and run `mise run check` in it. The starter's action pins: the SHA and its
-  version comment in the template's workflows, then the same scaffold check.
+  version comment in the template's workflows, then the same scaffold check. The mise the workflows
+  install moves the same way: its `version` and `sha256` (of the bare `mise-v<version>-linux-x64`
+  binary, from the release's `SHASUMS256.txt`: the action checks the binary, not an archive) in both
+  workflows, with the starter's `mise.lock` written again by the scaffold.
 - antoine-design: a font release goes into `scripts/fonts.py` (the URL, and the sha256 GitHub gives
   as the asset's digest) and the version text of its docstring and fonts.css header, then `mise -C
   <skill> run fonts`; a palette release into the front matter's `palette` and its comment, then

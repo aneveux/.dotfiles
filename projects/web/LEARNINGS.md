@@ -95,6 +95,24 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
 - 2026-12-10 (antoine-design) | A glow pseudo-element that reaches past its box sideways widened the
   page on phones (329 px of scroll at 320). Spread a glow vertically, or clip it inside its box, and
   check `document.documentElement.scrollWidth` at 320 px.
+- 2026-12-11 (antoine-design) | `text-shadow` paints over a `background-clip: text` fill (red clipped
+  text with a blue shadow renders purple): glow gradient or clipped text with `filter:
+  drop-shadow()`, on an inner element when the element draws a focus ring. Its blur reads about
+  twice as wide as `text-shadow`'s for the same length (Chrome 159, Firefox): halve it.
+- 2026-12-11 (antoine-design) | A second `startViewTransition` while a Web Animations clip runs on the
+  first one's `::view-transition-new(root)` crashed or froze Chrome 159's tab. Cancel the animation
+  and `skipTransition()` the running one first, and let a transition's `finished` clean up only if
+  it is still the current one.
+- 2026-12-11 (antoine-design) | A control that script reveals by removing `hidden` shifts the layout.
+  `@media (scripting: enabled) { .x[hidden] { display: <its display>; visibility: hidden } }` keeps
+  its box from the first paint, and leaves a hashed inline script alone (`scripting` is Baseline
+  widely available since 2026-06-07).
+- 2026-12-11 (antoine-design) | `a :not(pre) > code` doesn't match code whose parent is the `a`
+  itself. Style inline code with `:not(pre) > code` and code in a link with `a code`, as two rules.
+- 2026-12-11 (antoine-design) | Glass contrast: check text against each panel tone at its opacity
+  composited over every colour drawn behind it, unblurred, the worst case. `saturate()` in a
+  `backdrop-filter` clips colour channels and darkens what's behind, so a check that models only
+  the opacity is wrong for it.
 
 ## Accessibility
 
@@ -119,6 +137,8 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
   slash is read aloud.
 - 2026-12-09 (mondetortues) | In Chrome, Tab never leaves a document in `designMode`: a keyboard trap.
   `contenteditable` on its body edits the same and lets focus move on.
+- 2026-12-11 (antoine-design) | Firefox dims `::placeholder` with opacity, so its contrast isn't the
+  colour's: set `opacity: 1` with a checked colour.
 
 ## Images, fonts and media
 
@@ -182,6 +202,11 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
   time a compositor-heavy animation in another Chrome (Selenium or Playwright).
 - 2026-12-10 (antoine-design) | Headless Chrome never hides a tab, so a pause on `visibilitychange`
   can't be seen under the DevTools MCP: report it unverified, or check it in a headed browser.
+- 2026-12-11 (antoine-design) | After a CSS file served by `python3 -m http.server` changes, the MCP's
+  Chrome keeps the old one on a plain navigation: reload with `ignoreCache`.
+- 2026-12-11 (new-site) | To measure the layout shift of a late reveal in Playwright, hold the script
+  back with a route handler that sleeps before `route.continue_()`, and read a buffered
+  `layout-shift` observer after the reveal.
 
 ## CI and GitHub Actions
 
@@ -198,6 +223,12 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
 - 2026-12-11 (web layer) | A tag push's workflow runs carry the tag as their branch: `gh run list
   --workflow <wf> --branch vX.Y.Z --event push` finds the run of that tag, where `--limit 1` right
   after the push can return the previous one. Retry until it appears.
+- 2026-12-11 (new-site) | `jdx/mise-action`'s `sha256` is the hash of the bare mise binary (the
+  release's `SHASUMS256.txt` lists it), and setting it replaces the signed-checksum check. The action
+  adds `--locked` by itself when a `mise.lock` exists.
+- 2026-12-11 (new-site) | `biome ci` reports a `$schema` version that differs from the binary only as
+  information and exits 0: only a check of your own (schema version against the mise pin) catches
+  the drift.
 
 ## Site checks
 
@@ -220,6 +251,10 @@ Harvested up to: 2026-12-09 (the date of the newest project entry reviewed for p
 - 2026-12-06 (mondetortues) | `pkill -f "<server command>"` also matches, and kills, the agent's own
   shell, whose command line holds the same string. Use `kill $(pgrep -f "[p]ort 1316")`: the bracket
   keeps the pattern from matching itself.
+- 2026-12-11 (antoine-design) | Agents working in parallel share more than files: a broad `pkill -f`
+  killed the DevTools MCP's Chrome, a `git stash` in the shared chezmoi tree took another agent's
+  edits away for a moment, and a server left on port 8765 answered for the wrong tree. Stop your own
+  processes by PID, never stash a shared tree, and pick an unusual port before trusting a 404.
 - 2026-12-04 (mondetortues) | A Markdown agent's body replaces OpenCode's base prompt, so the web
   agents restate the harness rules they need.
 - 2026-12-04 (mondetortues) | bureau's green check fails when the test task exits non-zero without a

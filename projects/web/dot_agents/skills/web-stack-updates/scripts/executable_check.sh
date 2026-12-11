@@ -192,6 +192,17 @@ done < <(grep -hoE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+[^@ ]*@[0-9a-f]{40} # v
 	"$skills"/new-site/template/.github/workflows/*.yml 2>/dev/null |
 	sed -E 's/^uses: ([^/]+\/[^/@]+)[^@]*@[0-9a-f]+ # (v[^ ]+)$/\1 \2/' | sort -u || true)
 
+# The mise the starter's workflows install (mise-action's `version`, with its binary's `sha256`):
+# one pin for every workflow, against mise's latest release.
+mapfile -t mise_pins < <(grep -hoE '^ +version: [0-9]{4}\.[0-9]+\.[0-9]+' \
+	"$skills"/new-site/template/.github/workflows/*.yml 2>/dev/null | awk '{ print $2 }' | sort -u || true)
+mise_latest=$(gh api repos/jdx/mise/releases/latest --jq .tag_name 2>/dev/null | sed 's/^v//' || true)
+if ((${#mise_pins[@]} > 1)); then
+	echo "  the starter's workflows pin different mise versions (${mise_pins[*]}): pin one"
+fi
+judge "${mise_pins[0]:-}" "$mise_latest" "$(same_value "${mise_pins[0]:-}" "$mise_latest")"
+row "mise (starter CI)" "${mise_pins[0]:-none}" "$mise_latest" "$status"
+
 echo
 echo "Sites"
 row "site" "hugo pin" "contract" "status"
