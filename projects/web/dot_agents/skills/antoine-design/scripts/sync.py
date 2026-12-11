@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.15"
-# dependencies = ["pyyaml==6.0.4"]
+# dependencies = ["pillow==13.0.0", "pyyaml==6.0.4"]
 # ///
 """Install or update antoine-design in a site under the web contract: one command, a plain copy.
 
@@ -8,8 +8,8 @@
    Design system slot says antoine-design, its Tokens slot names both themes, its CSS slot declares
    the system's @layer order; docs/DESIGN-SYSTEM.md exists with at most one version line; every
    destination, and every path in the manifest of the last sync, lies inside the site. In the skill,
-   tokens.css and CONTRAST.md must be current and every rule must hold (scripts/tokens.py --check):
-   the sync writes nothing in the skill.
+   tokens.css and CONTRAST.md must be current and every rule must hold (scripts/tokens.py --check),
+   and icons/ must match what scripts/favicon.py draws: the sync writes nothing in the skill.
 2. Copies the system into the paths the site's Contract slots name: tokens.css to the Tokens slot;
    base, layout and utilities next to it; every component stylesheet and fonts.css into its
    components/ (the starter's main-css.html bundles them all); the shared JS into
@@ -68,6 +68,13 @@ STARTER_TEMPLATE = ROOT.parent / "new-site" / "template"
 STARTER_MAIN_JS = Path("assets/js/main.js")
 PARTIAL_CALL = re.compile(r"partial(?:Cached)?\s+\"theme-script\.html\"")
 INLINE_SCRIPT = re.compile(r"<script[^>]*>(.*?)</script>", re.DOTALL)
+# A custom property read with no fallback, and one declared: the lookbehind keeps a BEM modifier
+# before a pseudo-class (.button--icon:hover) from passing for a declaration.
+CSS_READ = re.compile(r"var\(\s*(--[\w-]+)\s*\)")
+CSS_DECLARED = re.compile(r"(?<![\w-])(--[\w-]+)\s*:")
+# The starter's partials that read a token's value from tokens.css, and their "--name" arguments.
+TOKEN_PARTIAL = re.compile(r"partial(?:Cached)?\s+\"token-(?:colors|value)\.html\"")
+TOKEN_ARGUMENT = re.compile(r"\"(--[\w-]+)\"")
 STARTER_TEXT = {
     DESIGN_DOC: (
         (re.compile(r"`\.(?:light|dark)`"), "the starter's .light and .dark theme classes"),
@@ -163,18 +170,32 @@ def inside(site: Path, path: Path, what: str) -> Path:
     return resolved
 
 
-def check_tokens() -> None:
+def load_script(name: str):
     # The skill lives in the chezmoi source: no __pycache__ next to the scripts, and nothing written.
     sys.dont_write_bytecode = True
-    spec = importlib.util.spec_from_file_location("tokens", ROOT / "scripts" / "tokens.py")
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
     if spec is None or spec.loader is None:
-        raise SyncError("scripts/tokens.py can't be loaded")
-    tokens = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(tokens)
-    if tokens.run(check=True) != 0:
+        raise SyncError(f"scripts/{name}.py can't be loaded")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_tokens() -> None:
+    if load_script("tokens").run(check=True) != 0:
         raise SyncError(
             "the skill's generated files are stale or a rule is broken: run mise run tokens in the skill"
         )
+
+
+def check_icons() -> None:
+    stale = [
+        path.relative_to(ROOT)
+        for path, content in load_script("favicon").render().items()
+        if not path.is_file() or path.read_bytes() != content
+    ]
+    if stale:
+        raise SyncError(f"{', '.join(map(str, stale))} stale: run mise run favicon in the skill")
 
 
 def copies(site: Path, slots: Slots) -> dict[Path, Path]:
@@ -319,12 +340,54 @@ def leftovers(site: Path, slots: Slots, headers: str, digest: str) -> list[str]:
         found += [f"{relative} still holds {why}" for pattern, why in markers if pattern.search(text)]
     if not re.search(r"img-src[^;\"]*\bdata:", headers):
         found.append(f"{headers_file}: img-src lacks data:, which the Game of Life divider's mask needs")
+    found += unresolved_properties(site, slots)
+    found += unresolved_template_tokens(site, slots)
+    return found
+
+
+def unresolved_template_tokens(site: Path, slots: Slots) -> list[str]:
+    """Templates reading a token through the starter's token-colors.html or token-value.html that the
+    system's tokens.css doesn't define: the starter's Open Graph card reads its own text tokens."""
+    declared = set(CSS_DECLARED.findall(slots.tokens.read_text(encoding="utf-8")))
+    found = []
+    for template in sorted((site / "layouts").rglob("*.html")):
+        names = {
+            name
+            for line in template.read_text(encoding="utf-8").splitlines()
+            if TOKEN_PARTIAL.search(line)
+            for name in TOKEN_ARGUMENT.findall(line)
+        }
+        missing = sorted(names - declared)
+        if missing:
+            tokens_file = slots.tokens.relative_to(site)
+            found.append(
+                f"{template.relative_to(site)} reads {', '.join(missing)} from {tokens_file}, "
+                "which the system doesn't define: read its roles instead (SKILL.md, On first adoption)"
+            )
+    return found
+
+
+def unresolved_properties(site: Path, slots: Slots) -> list[str]:
+    """Site stylesheets reading, with no fallback, a custom property that no stylesheet declares: a
+    starter component left behind reads tokens the system's tokens.css no longer has."""
+    sheets = sorted(slots.tokens.parent.rglob("*.css"))
+    texts = {sheet: sheet.read_text(encoding="utf-8") for sheet in sheets}
+    declared = {name for text in texts.values() for name in CSS_DECLARED.findall(text)}
+    found = []
+    for sheet, text in texts.items():
+        missing = sorted(set(CSS_READ.findall(text)) - declared)
+        if missing:
+            found.append(
+                f"{sheet.relative_to(site)} reads {', '.join(missing)}, which no stylesheet declares: "
+                "move it onto the system's tokens, or delete it"
+            )
     return found
 
 
 def sync(site: Path) -> int:
     slots = read_slots(site)
     check_tokens()
+    check_icons()
     plan = plan_sync(site, slots)
     for line in apply(site, plan) or ["nothing changed"]:
         print(line)

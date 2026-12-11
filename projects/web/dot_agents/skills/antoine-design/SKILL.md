@@ -121,6 +121,14 @@ replaces. After the first sync, in the same change:
 - `layouts/_partials/header.html` and the other templates take the system's markup, as the catalog
   shows it: `.site-header__name` around `.site-header__name-text`, `.link-draw` navigation, the
   switch with its two icons and a static `aria-label`.
+- `assets/css/components/highlight.css`, the starter's code colours: delete it. It reads code
+  tokens the system's `tokens.css` doesn't have, and the system draws code in one tone. Delete
+  `components/table-scroll.css` as well: the system's `table.css` styles the same `.table-scroll`
+  region, and the starter's `_markup/render-table.html` already gives each table the system's
+  `.table` class and its alignment classes, which the system's utilities hold.
+- `layouts/_partials/og-image.html`, the starter's default Open Graph card: it reads `--color-text`
+  and `--color-text-muted` through `token-colors.html`; read the system's `--color-on-surface` and
+  `--color-muted` instead (`--color-bg` is the same in both).
 - `AGENTS.md`: the starter's front-end rules (no infinite animation, a `.light` or `.dark` class set
   by `theme-script.html`) give way to the system's: its motion budget, where a live background runs
   behind its pause toggle, and `data-theme` set before first paint by `theme-init.html`.
@@ -130,8 +138,10 @@ replaces. After the first sync, in the same change:
 
 The sync warns about each leftover it can see: `theme-script.html` still there or still called, a
 theme switch without the system's markup, `.theme-switch` in `assets/js/main.js`, the starter's
-script hash in the Security headers file, `img-src` without `data:`, and the starter's text in
-`docs/DESIGN-SYSTEM.md` and `AGENTS.md`.
+script hash in the Security headers file, `img-src` without `data:`, the starter's text in
+`docs/DESIGN-SYSTEM.md` and `AGENTS.md`, any stylesheet that reads, with no fallback, a custom
+property no stylesheet declares (the starter's `highlight.css` does), and any template that reads a
+token `tokens.css` doesn't define (the starter's `og-image.html` does).
 
 The site's `docs/DESIGN-SYSTEM.md` refers to this skill instead of repeating it. Under the version
 line it records only the site's own choices and deviations: the motifs and backgrounds it uses,

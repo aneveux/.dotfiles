@@ -10,8 +10,7 @@ against its sha256 before anything is read from it. Every face must hold REQUIRE
 subset to RANGES, with its licence file copied next to it.
 
 Each web face gets a fallback face on a local system font, scaled so that a line of SAMPLE keeps
-its width, with the web face's vertical metrics, so the swap moves nothing (the method of
-mondetortues' scripts/font-fallbacks.py):
+its width, with the web face's vertical metrics, so the swap moves nothing:
 
     size-adjust       = average advance of the web face / average advance of the system face
     ascent-override   = web ascender / units per em / size-adjust

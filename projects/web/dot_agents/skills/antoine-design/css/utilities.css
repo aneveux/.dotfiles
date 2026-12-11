@@ -16,6 +16,19 @@
     border: 0 !important;
   }
 
+  /* Cell alignment written by a site's Markdown table hook (the new-site starter's emits these). */
+  .text-left {
+    text-align: left;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
   @media print {
     :root {
       color-scheme: light;
