@@ -1,6 +1,7 @@
 skip_link = "Skip to main content"
 main_nav = "Main navigation"
 theme_switch = "Dark mode"
+table_label = "Table: {{ .headers }}"
 not_found_title = "Page not found"
 not_found_text = "This page does not exist, or it has moved."
 not_found_home = "Back to the home page"

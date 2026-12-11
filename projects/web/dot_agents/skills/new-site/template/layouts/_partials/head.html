@@ -1,7 +1,8 @@
 {{- /* Theme colours come from the --color-bg token of tokens.css, the only place the hex values live. */ -}}
 {{- $bg := partialCached "token-colors.html" "--color-bg" "--color-bg" }}
+{{- $notFound := eq .Kind "404" }}
 {{- $title := .Title }}
-{{- if eq .Kind "404" }}{{ $title = i18n "not_found_title" }}{{ end }}
+{{- if $notFound }}{{ $title = i18n "not_found_title" }}{{ end }}
 {{- $fullTitle := site.Title }}
 {{- if not .IsHome }}{{ $fullTitle = printf "%s | %s" $title site.Title }}{{ end }}
 {{- $socialTitle := $title }}
@@ -25,14 +26,22 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ $socialTitle }}">
 <meta property="og:description" content="{{ $description }}">
-<meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:site_name" content="{{ site.Title }}">
-<meta property="og:locale" content="__OG_LOCALE__">
+<meta property="og:locale" content="{{ site.Params.ogLocale }}">
+{{- with partial "og-image.html" (dict "page" .) }}
+<meta property="og:image" content="{{ .image.Permalink }}">
+<meta property="og:image:width" content="{{ .image.Width }}">
+<meta property="og:image:height" content="{{ .image.Height }}">
+<meta property="og:image:alt" content="{{ .alt }}">
+{{- end }}
 
-<link rel="canonical" href="{{ .Permalink }}">
-{{- if eq .Kind "404" }}
+{{- /* The 404 page answers every missing URL: no canonical and no og:url, which would name one of them. */ -}}
+{{- if $notFound }}
 <meta name="robots" content="noindex">
 {{- else }}
+<meta property="og:url" content="{{ .Permalink }}">
+<link rel="canonical" href="{{ .Permalink }}">
+{{- /* An unlisted page sets params.robots: noindex, with build.list: never and sitemap.disable: true (docs/ARCHITECTURE.md, Content). */ -}}
 {{- with .Params.robots }}
 <meta name="robots" content="{{ . }}">
 {{- end }}

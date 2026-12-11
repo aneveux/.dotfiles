@@ -5,6 +5,10 @@ tokens.css annotates every token that holds a colour with the comment on the lin
 one ratio per surface, each surface a `--color-<name>` token. The checks below resolve the
 light-dark() and var() values down to the palette, recompute each ratio, and fail when one is under
 4.5 (3 with ui or large) or differs from the written one by more than 0.01.
+
+A single-theme site (`light only` or `dark only` in the Tokens slot of AGENTS.md) writes one group
+of ratios, `on: <surfaces> | <ratios> [| ui | large]`, sets that one scheme in color-scheme, and
+gives both values of every light-dark() pair the same colour.
 """
 
 from __future__ import annotations
@@ -12,7 +16,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from conftest import ROOT, Build
+from conftest import ROOT, SINGLE_THEME, Build
 
 CSS = ROOT / "assets" / "css"
 TOKENS = CSS / "tokens.css"
@@ -27,6 +31,7 @@ BUNDLE = [
 COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 DECLARATION = re.compile(r"(--[\w-]+)\s*:\s*([^;{}]+);")
+COLOR_SCHEME = re.compile(r"(?<![\w-])color-scheme\s*:\s*([^;{}]+)")
 # The annotation is a comment alone on the line right above the declaration.
 ANNOTATION = re.compile(r"\n[ \t]*/\*((?:(?!\*/).)*)\*/[ \t]*\n[ \t]*\Z", re.DOTALL)
 COLOUR_VALUE = re.compile(
@@ -34,7 +39,9 @@ COLOUR_VALUE = re.compile(
     r"\bcurrentColor\b|var\(\s*--(?:color|palette)-",
     re.IGNORECASE,
 )
-THEMES = ("light", "dark")
+# The themes the site renders, each with its index in light-dark(<light>, <dark>).
+THEMES = ("light", "dark") if SINGLE_THEME is None else (SINGLE_THEME,)
+INDEX = {"light": 0, "dark": 1}
 MINIMUM = {None: 4.5, "ui": 3.0, "large": 3.0}
 TOLERANCE = 0.01
 
@@ -49,7 +56,7 @@ class Token:
 @dataclass(frozen=True)
 class OnAnnotation:
     surfaces: tuple[str, ...]
-    ratios: tuple[tuple[float, ...], tuple[float, ...]]
+    ratios: tuple[tuple[float, ...], ...]
     flag: str | None
 
 
@@ -71,22 +78,24 @@ def parse_tokens(text: str) -> dict[str, Token]:
     return found
 
 
-def parse_on(annotation: str) -> OnAnnotation | str:
-    """Parse an `on:` annotation, or return why it does not parse."""
+def parse_on(annotation: str, themes: tuple[str, ...] = THEMES) -> OnAnnotation | str:
+    """Parse an `on:` annotation, one group of ratios per theme, or return why it does not parse."""
     fields = [field.strip() for field in annotation.removeprefix("on:").split("|")]
-    if len(fields) not in (3, 4):
-        return f"expected 3 or 4 fields, got {len(fields)}"
+    if len(fields) not in (1 + len(themes), 2 + len(themes)):
+        return f"expected {1 + len(themes)} or {2 + len(themes)} fields, got {len(fields)}"
     surfaces = tuple(fields[0].split())
-    flag = fields[3] if len(fields) == 4 else None
+    flag = fields[1 + len(themes)] if len(fields) == 2 + len(themes) else None
     if flag not in MINIMUM:
         return f"unknown flag {flag!r}"
     try:
-        ratios = tuple(tuple(float(value) for value in field.split()) for field in fields[1:3])
+        ratios = tuple(
+            tuple(float(value) for value in field.split()) for field in fields[1 : 1 + len(themes)]
+        )
     except ValueError:
         return "ratios must be numbers"
     if not surfaces or any(len(theme) != len(surfaces) for theme in ratios):
         return "one ratio per surface and per theme"
-    return OnAnnotation(surfaces, (ratios[0], ratios[1]), flag)
+    return OnAnnotation(surfaces, ratios, flag)
 
 
 def _arguments(value: str) -> list[str]:
@@ -144,7 +153,7 @@ def _holds_colour(token: Token) -> bool:
     return token.name.startswith("--color-") or bool(COLOUR_VALUE.search(token.value))
 
 
-def annotation_problems(text: str) -> list[str]:
+def annotation_problems(text: str, themes: tuple[str, ...] = THEMES) -> list[str]:
     """Every token that holds a colour, palette aside, carries a valid annotation."""
     problems = []
     for token in parse_tokens(text).values():
@@ -154,7 +163,7 @@ def annotation_problems(text: str) -> list[str]:
         if note == "surface" or note == "decorative" or note.startswith("decorative:"):
             continue
         if note.startswith("on:"):
-            parsed = parse_on(note)
+            parsed = parse_on(note, themes)
             if isinstance(parsed, str):
                 problems.append(f"{token.name}: {parsed}")
             continue
@@ -162,34 +171,34 @@ def annotation_problems(text: str) -> list[str]:
     return problems
 
 
-def contrast_problems(text: str) -> list[str]:
-    """Recompute every annotated ratio; surfaces resolve to hex in both themes."""
+def contrast_problems(text: str, themes: tuple[str, ...] = THEMES) -> list[str]:
+    """Recompute every annotated ratio; surfaces resolve to hex in every theme of the site."""
     tokens = parse_tokens(text)
     problems = []
     for token in tokens.values():
         if token.annotation == "surface":
-            for theme in (0, 1):
-                if resolve(tokens, token.value, theme) is None:
-                    problems.append(f"{token.name}: surface does not resolve in {THEMES[theme]}")
+            for theme in themes:
+                if resolve(tokens, token.value, INDEX[theme]) is None:
+                    problems.append(f"{token.name}: surface does not resolve in {theme}")
         if not (token.annotation or "").startswith("on:"):
             continue
-        parsed = parse_on(token.annotation)
+        parsed = parse_on(token.annotation, themes)
         if isinstance(parsed, str):
             continue  # reported by annotation_problems
         minimum = MINIMUM[parsed.flag]
-        for theme in (0, 1):
-            foreground = resolve(tokens, token.value, theme)
+        for theme, written_ratios in zip(themes, parsed.ratios, strict=True):
+            foreground = resolve(tokens, token.value, INDEX[theme])
             if foreground is None:
-                problems.append(f"{token.name}: does not resolve to a hex value in {THEMES[theme]}")
+                problems.append(f"{token.name}: does not resolve to a hex value in {theme}")
                 continue
-            for surface, written in zip(parsed.surfaces, parsed.ratios[theme], strict=True):
+            for surface, written in zip(parsed.surfaces, written_ratios, strict=True):
                 surface_token = tokens.get(f"--color-{surface}")
-                background = surface_token and resolve(tokens, surface_token.value, theme)
+                background = surface_token and resolve(tokens, surface_token.value, INDEX[theme])
                 if not background:
                     problems.append(f"{token.name}: surface --color-{surface} does not resolve")
                     continue
                 ratio = contrast(foreground, background)
-                where = f"{token.name} on --color-{surface}, {THEMES[theme]}"
+                where = f"{token.name} on --color-{surface}, {theme}"
                 if ratio < minimum:
                     problems.append(f"{where}: {ratio:.2f} is under {minimum}")
                 if abs(ratio - written) > TOLERANCE:
@@ -210,6 +219,39 @@ def hex_problems(files: dict[str, str]) -> list[str]:
                 problems.extend(f"{name}: {token.name} holds {value}" for value in HEX.findall(token.value))
         outside = DECLARATION.sub("", css)
         problems.extend(f"{name}: {value} outside a declaration" for value in HEX.findall(outside))
+    return problems
+
+
+def scheme_problems(files: dict[str, str], single: str | None = SINGLE_THEME) -> list[str]:
+    """color-scheme follows the Tokens slot: `light dark` on a two-theme site; on a single-theme
+    site that one scheme everywhere, and both values of every light-dark() pair the same colour."""
+    schemes = {
+        (name, " ".join(value.split()))
+        for name, text in files.items()
+        for value in COLOR_SCHEME.findall(COMMENT.sub("", text))
+    }
+    if single is None:
+        if not any(value == "light dark" for _, value in schemes):
+            return ["no `color-scheme: light dark`: declare it on :root (tokens.css)"]
+        return []
+    problems = [
+        f"{name}: color-scheme: {value} on a {single}-only site"
+        for name, value in sorted(schemes)
+        if value not in (single, f"only {single}")
+    ]
+    if not schemes:
+        problems.append(f"no `color-scheme: {single}`: declare it on :root (tokens.css)")
+    tokens = parse_tokens(files.get(TOKENS.name, ""))
+    for token in tokens.values():
+        if "light-dark(" not in token.value:
+            continue
+        light, dark = (resolve(tokens, token.value, theme) for theme in (0, 1))
+        if light is None or dark is None:
+            light, dark = _arguments(token.value[token.value.index("light-dark(") :])[:2]
+        if light != dark:
+            problems.append(
+                f"{token.name}: light-dark() pair differs ({light}, {dark}) on a {single}-only site"
+            )
     return problems
 
 
@@ -247,6 +289,16 @@ def test_theme_color_metas_carry_the_bg_token(build: Build) -> None:
         }
         if found != expected:
             problems.append(f"{build.url(page)}: {found}")
+    assert not problems, "\n".join(problems)
+
+
+def test_color_scheme_matches_the_tokens_slot(site: Build) -> None:
+    problems = scheme_problems(_stylesheets())
+    expected = "light dark" if SINGLE_THEME is None else SINGLE_THEME
+    for page in site.pages():
+        meta = site.soup(page).find("meta", attrs={"name": "color-scheme"})
+        if meta is None or meta.get("content") != expected:
+            problems.append(f"{site.url(page)}: the color-scheme meta should say {expected!r}")
     assert not problems, "\n".join(problems)
 
 

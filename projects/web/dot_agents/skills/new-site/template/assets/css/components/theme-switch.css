@@ -28,9 +28,18 @@
     cursor: pointer;
   }
 
-  /* display above would show the button before main.js removes hidden. */
+  /* display above would show the button before main.js removes hidden. Without script it takes no
+     room; with script it keeps its room while hidden, invisible and out of the tab order, so the
+     reveal moves nothing (no layout shift). */
   .theme-switch[hidden] {
     display: none;
+  }
+
+  @media (scripting: enabled) {
+    .theme-switch[hidden] {
+      display: inline-flex;
+      visibility: hidden;
+    }
   }
 
   .theme-switch:hover .theme-switch__label {

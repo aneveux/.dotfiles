@@ -91,6 +91,17 @@
     font-size: 0.9em;
   }
 
+  /* A code block scrolls sideways inside itself instead of widening the page; Hugo gives a fenced
+     block's pre a tabindex, so a keyboard can scroll it too. */
+  :where(pre) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    line-height: var(--leading-snug);
+  }
+
   :where(a) {
     color: var(--color-link);
     text-decoration-line: underline;
@@ -126,6 +137,13 @@
   :where(table) {
     border-collapse: collapse;
     font-variant-numeric: tabular-nums;
+  }
+
+  :where(th, td) {
+    padding: var(--space-2) var(--space-3);
+    border-block-end: var(--border-thin) solid var(--color-rule);
+    text-align: start;
+    vertical-align: top;
   }
 
   :where(blockquote) {

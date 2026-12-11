@@ -11,6 +11,13 @@ enableRobotsTXT = true
   home = ['HTML']
   section = ['HTML']
 
+# Highlighted code carries Chroma's classes, styled by assets/css/components/highlight.css: the
+# default inline style attributes are blocked by the CSP's style-src 'self' (tests/test_csp.py).
+[markup.highlight]
+  noClasses = false
+
 [params]
   # The description of every page that sets none of its own: 120 to 160 characters (test_pages.py).
   description = "__DESCRIPTION__"
+  # og:locale, language and territory (fr_FR, en_GB, pt_BR).
+  ogLocale = "__OG_LOCALE__"

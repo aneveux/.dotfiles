@@ -1,6 +1,7 @@
 skip_link = "Aller au contenu principal"
 main_nav = "Navigation principale"
 theme_switch = "Mode sombre"
+table_label = "Tableau : {{ .headers }}"
 not_found_title = "Page introuvable"
 not_found_text = "Cette page n’existe pas, ou elle a changé d’adresse."
 not_found_home = "Retour à l’accueil"

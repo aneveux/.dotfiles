@@ -1,0 +1,27 @@
+{{- /* Markdown tables, in a region that scrolls sideways on its own when the table is wider than the page (components/table-scroll.css): focusable, so a keyboard can scroll it, and named by the header row. Alignment is a class (utilities.css): Hugo's embedded hook writes style attributes, which the CSP's style-src 'self' blocks. Markdown attributes are not passed through: content is not trusted with them. The table carries the class a design system styles tables with (antoine-design: .table). */ -}}
+{{- $headers := slice }}
+{{- with .THead }}
+  {{- range index . 0 }}{{ $headers = $headers | append (.Text | plainify | htmlUnescape) }}{{ end }}
+{{- end }}
+<div class="table-scroll" role="region" tabindex="0" aria-label="{{ i18n "table_label" (dict "headers" (delimit $headers ", ")) }}">
+  <table class="table">
+    <thead>
+      {{- range .THead }}
+      <tr>
+        {{- range . }}
+        <th{{ with .Alignment }} class="text-{{ . }}"{{ end }}>{{ .Text }}</th>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </thead>
+    <tbody>
+      {{- range .TBody }}
+      <tr>
+        {{- range . }}
+        <td{{ with .Alignment }} class="text-{{ . }}"{{ end }}>{{ .Text }}</td>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </tbody>
+  </table>
+</div>

@@ -1,10 +1,11 @@
-# Build the site on a version tag and attach site.tar.gz to its GitHub release. The VPS pulls the
-# release on its own (vps/deploy-pull.sh): no secret and no inbound access on the server side.
+# Build the site on a vX.Y.Z tag of a commit on the default branch and publish its GitHub release
+# with site.tar.gz, marked latest. The VPS pulls the release on its own (vps/deploy-pull.sh), checks
+# that version.txt names the tag and its commit: no secret and no inbound access on the server side.
 name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions: {}
 
@@ -17,18 +18,45 @@ jobs:
     name: Build and publish the release
     runs-on: ubuntu-latest
     permissions:
-      contents: write # create the release and attach site.tar.gz
+      contents: write # create the release with site.tar.gz
     steps:
+      # The whole history: the guard checks the tag's commit against the default branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      # The trigger's filter is a glob: this is the exact rule, and the commit must be on the
+      # default branch, so a tag pushed on a branch or a fork's commit never releases.
+      - name: Guard (vX.Y.Z on the default branch)
+        id: guard
+        env:
+          TAG: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ ! $TAG =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::$TAG is not a vX.Y.Z tag"
+            exit 1
+          fi
+          commit=$(git rev-parse "refs/tags/$TAG^{commit}")
+          if ! git rev-parse --verify --quiet "refs/remotes/origin/$DEFAULT_BRANCH" >/dev/null; then
+            echo "::error::the checkout has no origin/$DEFAULT_BRANCH to check $TAG against"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$commit" "refs/remotes/origin/$DEFAULT_BRANCH"; then
+            echo "::error::$TAG points to $commit, which is not on $DEFAULT_BRANCH"
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
       # No tool cache in a release build: a poisoned cache would ship in the site archive.
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
+          version: 2026.12.6
+          sha256: 78c52668fc94bc7e4b82a902f9a192f80296edd7a04990c4ff4da47d174ccdef
           cache: false
 
-      - name: Python dependencies
+      - name: Python dependencies (the checks' group only)
         run: uv sync --locked
 
       - name: Check (lint, tests, production build, links)
@@ -37,18 +65,16 @@ jobs:
       - name: Package
         env:
           TAG: ${{ github.ref_name }}
-          SHA: ${{ github.sha }}
+          COMMIT: ${{ steps.guard.outputs.commit }}
         run: |
-          printf '%s %s\n' "$TAG" "$SHA" > public/version.txt
+          printf '%s %s\n' "$TAG" "$COMMIT" > public/version.txt
           tar -czf site.tar.gz -C public .
 
+      # One step creates the release with its asset (gh drafts it, uploads, then publishes), so a
+      # published release is never uploaded to; it fails if the release exists. --latest because
+      # GitHub would rank by commit date, and a rollback tag sits on an older commit.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" site.tar.gz --clobber
-          else
-            gh release create "$TAG" site.tar.gz --title "$TAG" --generate-notes --verify-tag
-          fi
+        run: gh release create "$TAG" site.tar.gz --title "$TAG" --generate-notes --verify-tag --latest

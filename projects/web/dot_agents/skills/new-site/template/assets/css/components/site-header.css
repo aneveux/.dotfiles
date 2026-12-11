@@ -1,6 +1,7 @@
-/* Site header (_partials/header.html): the site title, the main menu and the theme switch on one
- * bar above a hairline. On a phone the bar wraps: the title and the switch share the first row
- * when they fit, the menu takes the next one. */
+/* Site header (_partials/header.html): the site title, the main menu and the theme switch above a
+ * hairline, on screen in the order of the markup at every width, so the tab order follows the eye:
+ * no `order`. On a phone the title takes the first row, the menu and the switch share the next one;
+ * from 640 px the three sit on one bar. */
 
 @layer components {
   .site-header {
@@ -8,15 +9,17 @@
   }
 
   .site-header__bar {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    justify-content: space-between;
     column-gap: var(--space-4);
     padding-block: var(--space-2);
   }
 
   .site-header__title {
+    /* The whole first row on a phone; justify-self keeps the link as wide as its text. */
+    grid-column: 1 / -1;
+    justify-self: start;
     display: inline-flex;
     align-items: center;
     min-block-size: var(--size-target);
@@ -29,11 +32,6 @@
 
   .site-header__title:hover {
     text-decoration-line: underline;
-  }
-
-  .site-header__nav {
-    order: 1;
-    inline-size: 100%;
   }
 
   .site-header__menu {
@@ -55,11 +53,22 @@
     text-decoration-line: underline;
   }
 
+  /* The last column at every width, with or without a menu. */
+  .site-header__switch {
+    grid-column: -2;
+  }
+
   @media (min-width: 640px) {
+    .site-header__bar {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .site-header__title {
+      grid-column: auto;
+    }
+
     .site-header__nav {
-      order: 0;
-      inline-size: auto;
-      margin-inline-start: auto;
+      justify-self: end;
     }
   }
 }

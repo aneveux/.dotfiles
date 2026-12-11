@@ -1,0 +1,26 @@
+{{- /* The Open Graph image of a page, for head.html: a dict with "image", a processed resource (its Permalink, Width and Height go in the og:image tags), and "alt". Expects a dict with "page".
+
+A page whose front matter names an image (params.image: a resource of its bundle or a file under assets/, with params.imageAlt) gets it cropped to 1200x630 as a JPEG. Every other page gets the site's card: assets/images/og-base.png, a transparent 1200x630 base, filled with the light value of --color-bg, the site title in --color-text and the domain in --color-text-muted (tokens.css, read through token-colors.html). images.Text draws in Hugo's own face unless given a "font" resource. */ -}}
+{{- $page := .page }}
+{{- $result := dict }}
+{{- with $page.Params.image }}
+  {{- $source := or ($page.Resources.Get .) (resources.Get .) }}
+  {{- if not (and $source (reflect.IsImageResourceProcessable $source)) }}
+    {{- errorf "og-image.html: %s sets params.image %q, which is no JPEG, PNG, GIF or WebP of its bundle or of assets/" $page.File.Path . }}
+  {{- end }}
+  {{- $alt := $page.Params.imageAlt }}
+  {{- if not $alt }}{{ errorf "og-image.html: %s sets params.image without params.imageAlt" $page.File.Path }}{{ end }}
+  {{- $result = dict "image" ($source.Fill "1200x630 jpeg q80") "alt" $alt }}
+{{- else }}
+  {{- $bg := partialCached "token-colors.html" "--color-bg" "--color-bg" }}
+  {{- $text := partialCached "token-colors.html" "--color-text" "--color-text" }}
+  {{- $muted := partialCached "token-colors.html" "--color-text-muted" "--color-text-muted" }}
+  {{- with resources.Get "images/og-base.png" }}
+    {{- $title := images.Text site.Title (dict "color" $text.light "size" 72 "x" 96 "y" 96 "linespacing" 12) }}
+    {{- $domain := images.Text (urls.Parse site.BaseURL).Hostname (dict "color" $muted.light "size" 32 "x" 96 "y" 502) }}
+    {{- $result = dict "image" (.Filter (images.Padding 0 $bg.light) $title $domain) "alt" site.Title }}
+  {{- else }}
+    {{- errorf "og-image.html: assets/images/og-base.png is missing" }}
+  {{- end }}
+{{- end }}
+{{- return $result }}

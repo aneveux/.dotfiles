@@ -22,9 +22,14 @@ jobs:
         with:
           persist-credentials: false
 
+      # mise itself pinned, and checked against the sha256 of its linux-x64 binary; the tools it
+      # installs are checked against mise.lock (the action adds --locked when it finds one).
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: 2026.12.6
+          sha256: 78c52668fc94bc7e4b82a902f9a192f80296edd7a04990c4ff4da47d174ccdef
 
-      - name: Python dependencies
+      - name: Python dependencies (the checks' group only)
         run: uv sync --locked
 
       - name: Check

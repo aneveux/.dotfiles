@@ -1,4 +1,4 @@
-{{- /* Site header: the skip link (its first child, so the first link of the page), the site title, the main menu and the theme switch (components/site-header.css, theme-switch.css). The switch stays hidden until main.js runs: without script the site follows the system's scheme. */ -}}
+{{- /* Site header: the skip link (its first child, so the first link of the page), the site title, the main menu and the theme switch, in the order they show on screen at every width (components/site-header.css, theme-switch.css). The switch keeps its room but stays invisible until main.js removes hidden, so its reveal moves nothing; without script it takes no room and the site follows the system's scheme. */ -}}
 <header class="site-header">
   <a href="#main-content" class="skip-link">{{ i18n "skip_link" }}</a>
   <div class="container site-header__bar">
@@ -12,7 +12,7 @@
       </ul>
     </nav>
     {{- end }}
-    <button type="button" class="theme-switch" role="switch" aria-checked="false" hidden>
+    <button type="button" class="theme-switch site-header__switch" role="switch" aria-checked="false" hidden>
       <span class="theme-switch__label">{{ i18n "theme_switch" }}</span>
       <span class="theme-switch__track"></span>
     </button>

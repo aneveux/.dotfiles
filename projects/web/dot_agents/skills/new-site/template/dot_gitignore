@@ -11,6 +11,7 @@ __pycache__/
 
 # Environment
 .env
+mise.local.toml
 
 # bureau's decision log, kept local
 /docs/DECISION-LOG.md

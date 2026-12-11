@@ -1,0 +1,39 @@
+/* Highlighted code: the classes Chroma writes into Hugo's code blocks (markup.highlight.noClasses =
+ * false in hugo.toml; its own names, not BEM), coloured from the code tokens of tokens.css so both
+ * themes follow. Keywords, strings, numbers and constants take a colour, comments are muted, the
+ * rest keeps the text colour. The block itself is base.css's pre: the surface, its own scroll. */
+
+@layer components {
+  /* Hugo wraps a highlighted block's pre in div.highlight: it takes the flow space of a pre. */
+  * + .highlight {
+    margin-block-start: var(--space-4);
+  }
+
+  .chroma :where(.k, .kd, .kn, .kp, .kr, .kt, .ow, .nt) {
+    color: var(--color-code-keyword);
+  }
+
+  .chroma :where(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss) {
+    color: var(--color-code-string);
+  }
+
+  .chroma :where(.m, .mb, .mf, .mh, .mi, .il, .mo, .kc, .no) {
+    color: var(--color-code-number);
+  }
+
+  .chroma :where(.c, .ch, .cm, .c1, .cs, .cp, .cpf) {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .chroma :where(.nf, .fm, .nc, .nd) {
+    font-weight: var(--weight-semibold);
+  }
+
+  /* Line numbers, when a block asks for them (linenos=true): muted, and left out of a copy. */
+  .chroma :where(.ln, .lnt) {
+    margin-inline-end: var(--space-3);
+    color: var(--color-text-muted);
+    user-select: none;
+  }
+}

@@ -1,0 +1,14 @@
+/* Table scroll (_markup/render-table.html): the region around every Markdown table. A table wider
+ * than the page scrolls sideways inside it, and the page itself never does, down to 320 px. The
+ * region is focusable, so a keyboard scrolls it with the arrow keys; base.css draws its focus ring. */
+
+@layer components {
+  .table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  * + .table-scroll {
+    margin-block-start: var(--space-4);
+  }
+}

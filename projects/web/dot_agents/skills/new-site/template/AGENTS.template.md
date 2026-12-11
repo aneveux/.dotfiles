@@ -18,7 +18,7 @@ from the `new-site` starter (ADR-001): rewrite this paragraph once the site has 
 ## Commands
 
 ```bash
-mise run dev       # hugo server with drafts on 127.0.0.1:1313
+mise run dev       # hugo server with drafts on 127.0.0.1:1313; flags after -- override its own
 mise run build     # production build, fails on any warning
 mise run test      # site checks (tests/, pytest) on their own build
 mise run lint      # ruff, Biome, shellcheck, actionlint, zizmor
@@ -28,19 +28,23 @@ mise run shots -- / /about/   # 1280 and 375 px, light and dark, into /tmp/openc
 
 ## Contract
 
-Contract version: 1
+Contract version: 2
 
 | Slot | Value |
 | --- | --- |
 | Site | __SITE_NAME__, `https://__DOMAIN__/`, GitHub `__REPO__`, default branch `__BRANCH__` |
 | Language | `lang="__LANG__"`, copy in `__LANG__`, no editorial skill |
+| Design system | own |
 | Tokens | `assets/css/tokens.css` |
 | CSS | `@layer tokens, base, layout, components, utilities`; breakpoints 640, 768 and 1024 px, mobile first; BEM (`.block__element--modifier`) |
 | Security headers | `vps/nginx-security.conf`; an inline script is allowed by its sha256 in `script-src`, the hash `tests/test_csp.py` prints |
 | Third-party origins | none |
 | Variants | none |
 | Audit pages | a missing URL, for the 404 page (`layouts/404.html`) |
-| Release | push a `vX.Y.Z` tag: `.github/workflows/deploy.yml` attaches `site.tar.gz` to the release and the VPS timer deploys it within 15 minutes; check `https://__DOMAIN__/version.txt` |
+| Release | push a `vX.Y.Z` tag on a commit of `__BRANCH__`: `.github/workflows/deploy.yml` publishes the release with `site.tar.gz`, marked latest, and the VPS timer deploys it within 15 minutes; check `https://__DOMAIN__/version.txt` |
+
+A single-theme site writes `light only` or `dark only` after the Tokens path; `tests/test_tokens.py`
+reads it (`docs/DESIGN-SYSTEM.md`, Themes).
 
 ## Review checks
 
@@ -62,9 +66,14 @@ None yet: add one bullet per project rule a reviewer should quote.
   `.Params.title` or `site.Data`.
 - Every value is a custom property token; hex values only in `assets/css/tokens.css`, every colour
   token a `light-dark()` pair with its contrast annotation (`docs/DESIGN-SYSTEM.md`).
-- Every animation sits behind `prefers-reduced-motion: no-preference`; no infinite animation.
-- A theme switch sets `.light` or `.dark` on `<html>`; the early script in
-  `layouts/_partials/theme-script.html` applies a stored choice before first paint.
+- Motion follows the layer's rules (`~/projects/web/AGENTS.md`, Accessibility).
+- With the starter's own design system, the theme switch sets `.light` or `.dark` on `<html>` and
+  the early script in `layouts/_partials/theme-script.html` applies a stored choice before first
+  paint. A site whose Design system slot is `antoine-design` follows that skill instead.
+- Markdown renders without inline styles: highlighted code carries classes
+  (`components/highlight.css`), a table's alignment too (`layouts/_markup/render-table.html`).
+- An unlisted page sets `build: {list: never}`, `sitemap: {disable: true}` and
+  `params: {robots: noindex}` in its front matter (`docs/ARCHITECTURE.md`, Content).
 
 ## Working rules
 
@@ -88,5 +97,6 @@ None yet: add one bullet per project rule a reviewer should quote.
 - Branch `__BRANCH__`, remote `origin` (`__REPO__`). Commits: gitmoji glyph, imperative subject
   under 72 characters (✨ feature, 🐛 fix, ♻️ refactor, 🧹 chore, 📝 docs, 👷 CI, 🔖 release,
   ✅ tests, ⬆️ dependencies).
-- Releases: push a `vX.Y.Z` tag; `deploy.yml` builds and attaches `site.tar.gz`, the VPS deploys it
-  within 15 minutes. Don't create releases by hand.
+- Releases: push a `vX.Y.Z` tag on a commit of `__BRANCH__`; `deploy.yml` builds and publishes the
+  release with `site.tar.gz`, the VPS deploys it within 15 minutes. Don't create releases by hand: a
+  published release is never uploaded to again, a fix is a new tag.

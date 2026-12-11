@@ -1,6 +1,8 @@
 #:schema https://mise.jdx.dev/schema/mise.json
-# Tools and tasks for __DOMAIN__. The same pins run locally, in CI (jdx/mise-action) and under
-# bureau. Bump them with `mise outdated` then `mise upgrade --bump`.
+# Tools and tasks for __DOMAIN__. The same pins run locally, in CI (jdx/mise-action, which installs
+# them --locked from mise.lock) and under bureau. Bump them with `mise outdated --bump --no-global`,
+# `mise upgrade --bump <tool>`, then `mise lock --platform linux-x64` (and `biome migrate` after
+# Biome).
 
 [tools]
 hugo = "0.172.0"
@@ -62,7 +64,7 @@ depends = ["lint", "test", "links"]
 
 [tasks.shots]
 description = "Screenshots at 1280 and 375 px, light and dark: mise run shots -- / /about/"
-run = "uv run scripts/shots.py"
+run = "uv run --group shots scripts/shots.py"
 
 [tasks.clean]
 description = "Remove the build output and Hugo's resource cache"

@@ -1,15 +1,41 @@
-"""Assets: same origin with SRI; a third-party origin only when THIRD_PARTY_ORIGINS lists it."""
+"""Assets: same origin with SRI; a third-party origin only when THIRD_PARTY_ORIGINS lists it, in the
+markup and in the built CSS."""
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterator
 from urllib.parse import urlsplit
 
-from conftest import THIRD_PARTY_ORIGINS, Build
+from bs4 import BeautifulSoup
 
-# Attributes that load something into the page, by element.
-LOADING = {"script": "src", "img": "src", "iframe": "src", "source": "src", "audio": "src", "video": "src"}
-LINK_LOADING = {"stylesheet", "preload", "modulepreload", "icon", "apple-touch-icon", "manifest"}
+from conftest import SITE_ORIGIN, THIRD_PARTY_ORIGINS, Build
+
+# Attributes that load something into the page: one URL each, or a srcset list of them.
+LOADING = {
+    "src": ("script", "img", "iframe", "source", "audio", "video", "track", "embed", "input"),
+    "srcset": ("img", "source"),
+    "poster": ("video",),
+    "data": ("object",),
+}
+# Link relations that load or connect to their href (hints included: a preconnect opens a
+# connection, a prefetch downloads).
+LINK_LOADING = {
+    "stylesheet",
+    "preload",
+    "modulepreload",
+    "icon",
+    "apple-touch-icon",
+    "mask-icon",
+    "manifest",
+    "preconnect",
+    "dns-prefetch",
+    "prefetch",
+    "prerender",
+}
 SRI_PREFIXES = ("sha256-", "sha384-", "sha512-")
+# url(...) and @import "..." in a stylesheet, quoted or not.
+CSS_URL = re.compile(r"""url\(\s*(['"]?)([^'")\s]+)\1\s*\)|@import\s+(['"])([^'"]+)\3""", re.IGNORECASE)
 
 
 def _origin(url: str) -> str | None:
@@ -17,7 +43,30 @@ def _origin(url: str) -> str | None:
     if not url.startswith(("http://", "https://", "//")):
         return None
     parts = urlsplit(url if not url.startswith("//") else f"https:{url}")
-    return f"{parts.scheme}://{parts.netloc}"
+    origin = f"{parts.scheme}://{parts.netloc}"
+    return None if origin == SITE_ORIGIN else origin
+
+
+def _candidates(srcset: str) -> list[str]:
+    # Splitting at every comma can cut a URL in two, never hide one: the check stays on the safe side.
+    return [candidate.split()[0] for candidate in srcset.split(",") if candidate.strip()]
+
+
+def _loaded(soup: BeautifulSoup) -> Iterator[tuple[str, str]]:
+    """Every URL a page loads from its markup, with the tag that loads it, for the message."""
+    for attribute, elements in LOADING.items():
+        for tag in soup.find_all(list(elements), attrs={attribute: True}):
+            values = _candidates(tag[attribute]) if attribute == "srcset" else [tag[attribute]]
+            for value in values:
+                yield value, f"<{tag.name} {attribute}={tag[attribute]}>"
+    for tag in soup.find_all("link"):
+        rels = " ".join(tag.get("rel", []))
+        if not LINK_LOADING.intersection(tag.get("rel", [])):
+            continue
+        if tag.get("href"):
+            yield tag["href"], f"<link rel={rels} href={tag['href']}>"
+        for value in _candidates(tag.get("imagesrcset", "")):
+            yield value, f"<link rel={rels} imagesrcset={tag['imagesrcset']}>"
 
 
 def test_stylesheets_and_scripts_carry_sri(build: Build) -> None:
@@ -40,15 +89,21 @@ def test_stylesheets_and_scripts_carry_sri(build: Build) -> None:
 def test_nothing_loads_from_an_unlisted_origin(build: Build) -> None:
     problems = []
     for page in build.pages():
-        soup = build.soup(page)
-        for element, attribute in LOADING.items():
-            for tag in soup.find_all(element, attrs={attribute: True}):
-                origin = _origin(tag[attribute])
-                if origin is not None and origin not in THIRD_PARTY_ORIGINS:
-                    problems.append(f"{build.url(page)}: <{element} {attribute}={tag[attribute]}>")
-        for tag in soup.find_all("link", href=True):
-            origin = _origin(tag["href"])
-            loads = LINK_LOADING.intersection(tag.get("rel", []))
-            if loads and origin is not None and origin not in THIRD_PARTY_ORIGINS:
-                problems.append(f"{build.url(page)}: <link rel={' '.join(tag['rel'])} href={tag['href']}>")
+        for url, tag in _loaded(build.soup(page)):
+            origin = _origin(url)
+            if origin is not None and origin not in THIRD_PARTY_ORIGINS:
+                problems.append(f"{build.url(page)}: {tag}")
+    assert not problems, "\n".join(problems)
+
+
+def test_the_css_loads_nothing_from_an_unlisted_origin(build: Build) -> None:
+    stylesheets = sorted(build.public.rglob("*.css"))
+    assert stylesheets, "no stylesheet in the build"
+    problems = []
+    for stylesheet in stylesheets:
+        for match in CSS_URL.finditer(stylesheet.read_text(encoding="utf-8")):
+            url = match.group(2) or match.group(4)
+            origin = _origin(url)
+            if origin is not None and origin not in THIRD_PARTY_ORIGINS:
+                problems.append(f"{stylesheet.relative_to(build.public)}: {url}")
     assert not problems, "\n".join(problems)
